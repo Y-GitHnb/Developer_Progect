@@ -1,0 +1,60 @@
+C51 COMPILER V9.57.0.0   CONFIG                                                            02/02/2026 13:33:59 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE CONFIG
+OBJECT MODULE PLACED IN .\Objects\config.obj
+COMPILER INVOKED BY: E:\SoftWare\Keil_C51\install\C51\BIN\C51.EXE ..\Config\config.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\
+                    -BSP;..\Config;..\Main;..\STCLib) DEBUG OBJECTEXTEND PRINT(.\Listings\config.lst) TABS(2) OBJECT(.\Objects\config.obj)
+
+line level    source
+
+   1          #include "config.h"
+   2          #include "GPIO.h"
+   3          #include "UART.h"
+   4          
+   5          /*************** IO config *****************/
+   6          void GPIO_config(void)
+   7          {
+   8   1        GPIO_InitTypeDef GPIO_InitStructure;
+   9   1      
+  10   1        GPIO_InitStructure.Pin = TX_GPIO_Pin | RX_GPIO_Pin; // GPIO_Pin_0 ~ GPIO_Pin_7
+  11   1        GPIO_InitStructure.Mode = GPIO_PullUp;        // GPIO_PullUp, GPIO_HighZ, GPIO_OUT_OD, GPIO_OUT_PP
+  12   1        GPIO_Inilize(GPIO_P3, &GPIO_InitStructure);
+  13   1      
+  14   1        GPIO_InitStructure.Pin = K1_GPIO_Pin | K2_GPIO_Pin;
+  15   1        GPIO_InitStructure.Mode = GPIO_PullUp;
+  16   1        GPIO_Inilize(GPIO_P3, &GPIO_InitStructure);
+  17   1      }
+  18          
+  19          /*************** UART config *****************/
+  20          void UART_config(void)
+  21          {
+  22   1        COMx_InitDefine COMx_InitStructure;        // 结构定义
+  23   1        COMx_InitStructure.UART_Mode = UART_8bit_BRTx;   // 模式, UART_ShiftRight,UART_8bit_BRTx,UART_9bit,UART_9b
+             -it_BRTx
+  24   1        COMx_InitStructure.UART_BRT_Use = BRT_Timer1;  // 选择波特率发生器, BRT_Timer1,BRT_Timer2(串口2固定使用BR
+             -T_Timer2)
+  25   1        COMx_InitStructure.UART_BaudRate = 115200ul;   // 波特率, 一般 110 ~ 115200
+  26   1        COMx_InitStructure.UART_RxEnable = ENABLE;     // 接收允许, ENABLE或DISABLE
+  27   1        COMx_InitStructure.BaudRateDouble = DISABLE;   // 波特率加倍, ENABLE或DISABLE
+  28   1        COMx_InitStructure.UART_Interrupt = ENABLE;    // 中断允许, ENABLE或DISABLE
+  29   1        COMx_InitStructure.UART_Priority = Priority_0;   // 指定中断优先级(低到高) Priority_0,Priority_1,Priority_
+             -2,Priority_3
+  30   1        COMx_InitStructure.UART_P_SW = UART1_SW_P30_P31; // 切换端口, UART1_SW_P30_P31,UART1_SW_P36_P37,UART1_SW_
+             -P16_P17,UART1_SW_P43_P44
+  31   1        UART_Configuration(UART1, &COMx_InitStructure);  // 初始化串口, UART1,UART2,UART3,UART4
+  32   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     73    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----      14
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

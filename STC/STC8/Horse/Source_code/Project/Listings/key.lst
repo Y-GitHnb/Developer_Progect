@@ -1,0 +1,212 @@
+C51 COMPILER V9.57.0.0   KEY                                                               02/02/2026 13:32:06 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE KEY
+OBJECT MODULE PLACED IN .\Objects\key.obj
+COMPILER INVOKED BY: E:\SoftWare\Keil_C51\install\C51\BIN\C51.EXE ..\BSP\key.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\BSP;..
+                    -\Config;..\Main;..\STCLib) DEBUG OBJECTEXTEND PRINT(.\Listings\key.lst) TABS(2) OBJECT(.\Objects\key.obj)
+
+line level    source
+
+   1          #include "key.h"
+   2          
+   3          // 内部状态变量
+   4          static KeyState_t key_state = KEY_STATE_IDLE;
+   5          static unsigned char debounce_cnt = 0;      // 消抖计数
+   6          static unsigned int press_cnt = 0;        // 按下持续时间计数
+   7          static unsigned char double_cnt = 0;      // 双击等待计数
+   8          static KeyEvent_t key_event = KEY_EVENT_NONE; // 事件缓存
+   9          
+  10          // 获取按键原始电平（0=按下，1=释放）
+  11          // 如果硬件上拉，按键按下为低电平，这里返回 0
+  12          // 如果硬件下拉或需要取反，修改这里
+  13          #define KEY_READ() (KEY1_PIN)
+  14          
+  15          /**
+  16           * @brief 初始化按键 IO 口
+  17           */
+  18          void Key_Init(void)
+  19          {
+  20   1        // 如果是双向 IO，设置为输入（51 单片机准双向口默认就是输入）
+  21   1        // 如果是强推挽输出需要切换，但按键通常配置为输入
+  22   1        // 如果使用内部上拉，确保按键另一端接地
+  23   1        KEY1_PIN = 1; // 确保为准双向口输入状态
+  24   1        key_state = KEY_STATE_IDLE;
+  25   1        key_event = KEY_EVENT_NONE;
+  26   1      }
+  27          
+  28          /**
+  29           * @brief 按键状态机扫描（每 10ms 调用一次，可在定时器中断中调用）
+  30           *
+  31           * 状态机流程：
+  32           * IDLE -> DEBOUNCE -> PRESSED -> [LONG_PRESSED]
+  33           *                              -> [RELEASE_WAIT -> DOUBLE_WAIT -> ...]
+  34           */
+  35          void Key_Scan(void)
+  36          {
+  37   1        unsigned char key_val = KEY_READ(); // 0=按下，1=释放
+  38   1      
+  39   1        switch (key_state)
+  40   1        {
+  41   2      
+  42   2        // ==================== 状态0：空闲等待 ====================
+  43   2        case KEY_STATE_IDLE:
+  44   2          if (key_val == 0)
+  45   2          { // 检测到按下
+  46   3            debounce_cnt = 0;
+  47   3            key_state = KEY_STATE_DEBOUNCE;
+  48   3          }
+  49   2          break;
+  50   2      
+  51   2        // ==================== 状态1：首次消抖 ====================
+  52   2        case KEY_STATE_DEBOUNCE:
+  53   2          if (key_val == 0)
+  54   2          { // 持续按下
+C51 COMPILER V9.57.0.0   KEY                                                               02/02/2026 13:32:06 PAGE 2   
+
+  55   3            debounce_cnt++;
+  56   3            if (debounce_cnt >= DEBOUNCE_TIME)
+  57   3            {
+  58   4              // 消抖完成，确认按下
+  59   4              press_cnt = 0;
+  60   4              key_state = KEY_STATE_PRESSED;
+  61   4            }
+  62   3          }
+  63   2          else
+  64   2          {
+  65   3            // 抖动，回到空闲
+  66   3            key_state = KEY_STATE_IDLE;
+  67   3          }
+  68   2          break;
+  69   2      
+  70   2        // ==================== 状态2：按下计时（短按/长按判定） ====================
+  71   2        case KEY_STATE_PRESSED:
+  72   2          if (key_val == 0)
+  73   2          { // 持续按住
+  74   3            press_cnt++;
+  75   3      
+  76   3            // 检查是否达到长按时间
+  77   3            if (press_cnt >= LONG_PRESS_TIME)
+  78   3            {
+  79   4              key_event = KEY_EVENT_LONG_PRESS; // 触发长按事件
+  80   4              key_state = KEY_STATE_LONG_PRESSED;
+  81   4            }
+  82   3          }
+  83   2          else
+  84   2          { // 按键释放
+  85   3            // 释放时长短按时间，视为短按，进入双击等待
+  86   3            key_state = KEY_STATE_DOUBLE_WAIT;
+  87   3            double_cnt = 0;
+  88   3          }
+  89   2          break;
+  90   2      
+  91   2        // ==================== 状态3：长按生效中 ====================
+  92   2        case KEY_STATE_LONG_PRESSED:
+  93   2          if (key_val == 1)
+  94   2          {                   // 长按后释放
+  95   3            key_event = KEY_EVENT_LONG_RELEASE; // 可选：报告长按释放
+  96   3            key_state = KEY_STATE_IDLE;
+  97   3          }
+  98   2          // 如果一直按着，保持此状态，可通过 Key_Is_Pressed() 做连续操作
+  99   2          break;
+ 100   2      
+ 101   2        // ==================== 状态4：等待双击窗口 ====================
+ 102   2        case KEY_STATE_DOUBLE_WAIT:
+ 103   2          if (key_val == 0)
+ 104   2          { // 在窗口期内再次按下
+ 105   3            debounce_cnt = 0;
+ 106   3            key_state = KEY_STATE_SECOND_DEBOUNCE;
+ 107   3          }
+ 108   2          else
+ 109   2          {
+ 110   3            // 未再次按下，时间到则判定为单击
+ 111   3            double_cnt++;
+ 112   3            if (double_cnt >= DOUBLE_CLICK_TIME)
+ 113   3            {
+ 114   4              key_event = KEY_EVENT_SINGLE_CLICK; // 触发单击事件
+ 115   4              key_state = KEY_STATE_IDLE;
+ 116   4            }
+C51 COMPILER V9.57.0.0   KEY                                                               02/02/2026 13:32:06 PAGE 3   
+
+ 117   3          }
+ 118   2          break;
+ 119   2      
+ 120   2        // ==================== 状态5：第二次按下消抖 ====================
+ 121   2        case KEY_STATE_SECOND_DEBOUNCE:
+ 122   2          if (key_val == 0)
+ 123   2          {
+ 124   3            debounce_cnt++;
+ 125   3            if (debounce_cnt >= DEBOUNCE_TIME)
+ 126   3            {
+ 127   4              key_state = KEY_STATE_SECOND_PRESS;
+ 128   4            }
+ 129   3          }
+ 130   2          else
+ 131   2          {
+ 132   3            // 第二次抖动，放弃，回到双击等待继续计时
+ 133   3            key_state = KEY_STATE_DOUBLE_WAIT;
+ 134   3          }
+ 135   2          break;
+ 136   2      
+ 137   2        // ==================== 状态6：第二次按下确认，等待释放 ====================
+ 138   2        case KEY_STATE_SECOND_PRESS:
+ 139   2          if (key_val == 1)
+ 140   2          {                   // 第二次释放
+ 141   3            key_event = KEY_EVENT_DOUBLE_CLICK; // 触发双击事件
+ 142   3            key_state = KEY_STATE_IDLE;
+ 143   3          }
+ 144   2          // 如果第二次按得很长，可选择在这里做超时处理，但通常双击是快速两次短按
+ 145   2          break;
+ 146   2      
+ 147   2        default:
+ 148   2          key_state = KEY_STATE_IDLE;
+ 149   2          break;
+ 150   2        }
+ 151   1      }
+ 152          
+ 153          /**
+ 154           * @brief 获取按键事件（非阻塞，立即返回）
+ 155           * @return 返回当前按键事件，读取后内部事件清除（ONE-SHOT）
+ 156           */
+ 157          KeyEvent_t Key_Get_Event(void)
+ 158          {
+ 159   1        KeyEvent_t ret = key_event;
+ 160   1        key_event = KEY_EVENT_NONE; // 读取后清除，防止重复触发
+ 161   1      
+ 162   1        // 特别处理：如果正在长按中，可以通过此获取 LONG_PRESS 事件
+ 163   1        // 但长按释放事件 LONG_RELEASE 只在松开时产生一次
+ 164   1        return ret;
+ 165   1      }
+ 166          
+ 167          /**
+ 168           * @brief 获取按键当前物理状态（实时，不进行消抖）
+ 169           * @return 0=释放，1=按下
+ 170           */
+ 171          unsigned char Key_Is_Pressed(void)
+ 172          {
+ 173   1        return (KEY_READ() == 0) ? 1 : 0;
+ 174   1      }
+ 175          
+ 176          /**
+ 177           * @brief 获取当前状态机状态（调试用）
+ 178           */
+C51 COMPILER V9.57.0.0   KEY                                                               02/02/2026 13:32:06 PAGE 4   
+
+ 179          KeyState_t Key_Get_State(void)
+ 180          {
+ 181   1        return key_state;
+ 182   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    207    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      6    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

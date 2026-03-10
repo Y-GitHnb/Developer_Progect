@@ -1,0 +1,574 @@
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE UART
+OBJECT MODULE PLACED IN .\Objects\UART.obj
+COMPILER INVOKED BY: E:\SoftWare\Keil_C51\install\C51\BIN\C51.EXE ..\STCLib\UART.C OPTIMIZE(8,SPEED) BROWSE INCDIR(..\BS
+                    -P;..\Config;..\Main;..\STCLib) DEBUG OBJECTEXTEND PRINT(.\Listings\UART.lst) TABS(2) OBJECT(.\Objects\UART.obj)
+
+line level    source
+
+   1          /*---------------------------------------------------------------------*/
+   2          /* --- STC MCU Limited ------------------------------------------------*/
+   3          /* --- STC 1T Series MCU Demo Programme -------------------------------*/
+   4          /* --- Mobile: (86)13922805190 ----------------------------------------*/
+   5          /* --- Fax: 86-0513-55012956,55012947,55012969 ------------------------*/
+   6          /* --- Tel: 86-0513-55012928,55012929,55012966 ------------------------*/
+   7          /* --- Web: www.STCMCU.com --------------------------------------------*/
+   8          /* --- Web: www.STCMCUDATA.com  ---------------------------------------*/
+   9          /* --- QQ:  800003751 -------------------------------------------------*/
+  10          /* 如果要在程序中使用此代码,请在程序中注明使用了STC的资料及程序            */
+  11          /*---------------------------------------------------------------------*/
+  12          
+  13          #include "UART.h"
+  14          
+  15          #ifdef UART1
+  16          COMx_Define COM1;
+  17          u8 xdata TX1_Buffer[COM_TX1_Lenth]; // 发送缓冲
+  18          u8 xdata RX1_Buffer[COM_RX1_Lenth]; // 接收缓冲
+  19          #endif
+  20          
+  21          #ifdef UART2
+              COMx_Define COM2;
+              u8 xdata TX2_Buffer[COM_TX2_Lenth]; // 发送缓冲
+              u8 xdata RX2_Buffer[COM_RX2_Lenth]; // 接收缓冲
+              #endif
+  26          
+  27          #ifdef UART3
+              COMx_Define COM3;
+              u8 xdata TX3_Buffer[COM_TX3_Lenth]; // 发送缓冲
+              u8 xdata RX3_Buffer[COM_RX3_Lenth]; // 接收缓冲
+              #endif
+  32          
+  33          #ifdef UART4
+              COMx_Define COM4;
+              u8 xdata TX4_Buffer[COM_TX4_Lenth]; // 发送缓冲
+              u8 xdata RX4_Buffer[COM_RX4_Lenth]; // 接收缓冲
+              #endif
+  38          
+  39          u8 UART_Configuration(u8 UARTx, COMx_InitDefine *COMx)
+  40          {
+  41   1        u8 i;
+  42   1        u32 j;
+  43   1      
+  44   1      #ifdef UART1
+  45   1        if (UARTx == UART1)
+  46   1        {
+  47   2          COM1.id = 1;
+  48   2          COM1.TX_read = 0;
+  49   2          COM1.TX_write = 0;
+  50   2          COM1.B_TX_busy = 0;
+  51   2          COM1.RX_Cnt = 0;
+  52   2          COM1.RX_TimeOut = 0;
+  53   2          COM1.B_RX_OK = 0;
+  54   2          for (i = 0; i < COM_TX1_Lenth; i++)
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 2   
+
+  55   2            TX1_Buffer[i] = 0;
+  56   2          for (i = 0; i < COM_RX1_Lenth; i++)
+  57   2            RX1_Buffer[i] = 0;
+  58   2      
+  59   2          if (COMx->UART_Priority > Priority_3)
+  60   2            return 2;            // 错误
+  61   2          UART1_Priority(COMx->UART_Priority); // 指定中断优先级(低到高) Priority_0,Priority_1,Priority_2,Priority
+             -_3
+  62   2          if (COMx->UART_Mode > UART_9bit_BRTx)
+  63   2            return 2; // 模式错误
+  64   2          SCON = (SCON & 0x3f) | COMx->UART_Mode;
+  65   2          if ((COMx->UART_Mode == UART_9bit_BRTx) || (COMx->UART_Mode == UART_8bit_BRTx)) // 可变波特率
+  66   2          {
+  67   3            j = (MAIN_Fosc / 4) / COMx->UART_BaudRate; // 按1T计算
+  68   3            if (j >= 65536UL)
+  69   3              return 2; // 错误
+  70   3            j = 65536UL - j;
+  71   3            if (COMx->UART_BRT_Use == BRT_Timer1)
+  72   3            {
+  73   4              TR1 = 0;
+  74   4              AUXR &= ~0x01;     // S1 BRT Use Timer1;
+  75   4              TMOD &= ~(1 << 6); // Timer1 set As Timer
+  76   4              TMOD &= ~0x30;     // Timer1_16bitAutoReload;
+  77   4              AUXR |= (1 << 6);  // Timer1 set as 1T mode
+  78   4              TH1 = (u8)(j >> 8);
+  79   4              TL1 = (u8)j;
+  80   4              ET1 = 0;       // 禁止中断
+  81   4              TMOD &= ~0x40;     // 定时
+  82   4              INT_CLKO &= ~0x02; // 不输出时钟
+  83   4              TR1 = 1;
+  84   4            }
+  85   3            else if (COMx->UART_BRT_Use == BRT_Timer2)
+  86   3            {
+  87   4              AUXR &= ~(1 << 4); // Timer stop
+  88   4              AUXR |= 0x01;    // S1 BRT Use Timer2;
+  89   4              AUXR &= ~(1 << 3); // Timer2 set As Timer
+  90   4              AUXR |= (1 << 2);  // Timer2 set as 1T mode
+  91   4              TH2 = (u8)(j >> 8);
+  92   4              TL2 = (u8)j;
+  93   4              IE2 &= ~(1 << 2); // 禁止中断
+  94   4              AUXR |= (1 << 4); // Timer run enable
+  95   4            }
+  96   3            else
+  97   3              return 2; // 错误
+  98   3          }
+  99   2          else if (COMx->UART_Mode == UART_ShiftRight)
+ 100   2          {
+ 101   3            if (COMx->BaudRateDouble == ENABLE)
+ 102   3              AUXR |= (1 << 5); // 固定波特率SysClk/2
+ 103   3            else
+ 104   3              AUXR &= ~(1 << 5); // 固定波特率SysClk/12
+ 105   3          }
+ 106   2          else if (COMx->UART_Mode == UART_9bit) // 固定波特率SysClk*2^SMOD/64
+ 107   2          {
+ 108   3            if (COMx->BaudRateDouble == ENABLE)
+ 109   3              PCON |= (1 << 7); // 固定波特率SysClk/32
+ 110   3            else
+ 111   3              PCON &= ~(1 << 7); // 固定波特率SysClk/64
+ 112   3          }
+ 113   2          if (COMx->UART_Interrupt == ENABLE)
+ 114   2            ES = 1; // 允许中断
+ 115   2          else
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 3   
+
+ 116   2            ES = 0; // 禁止中断
+ 117   2          if (COMx->UART_RxEnable == ENABLE)
+ 118   2            REN = 1; // 允许接收
+ 119   2          else
+ 120   2            REN = 0;                     // 禁止接收
+ 121   2          P_SW1 = (P_SW1 & 0x3f) | (COMx->UART_P_SW & 0xc0); // 切换IO
+ 122   2          return 0;
+ 123   2        }
+ 124   1      #endif
+ 125   1      #ifdef UART2
+                if (UARTx == UART2)
+                {
+                  COM2.id = 2;
+                  COM2.TX_read = 0;
+                  COM2.TX_write = 0;
+                  COM2.B_TX_busy = 0;
+                  COM2.RX_Cnt = 0;
+                  COM2.RX_TimeOut = 0;
+                  COM2.B_RX_OK = 0;
+                  for (i = 0; i < COM_TX2_Lenth; i++)
+                    TX2_Buffer[i] = 0;
+                  for (i = 0; i < COM_RX2_Lenth; i++)
+                    RX2_Buffer[i] = 0;
+              
+                  if ((COMx->UART_Mode == UART_9bit_BRTx) || (COMx->UART_Mode == UART_8bit_BRTx)) // 可变波特率
+                  {
+                    if (COMx->UART_Priority > Priority_3)
+                      return 2;            // 错误
+                    UART2_Priority(COMx->UART_Priority); // 指定中断优先级(低到高) Priority_0,Priority_1,Priority_2,Priorit
+             -y_3
+                    if (COMx->UART_Mode == UART_9bit_BRTx)
+                      S2CON |= (1 << 7); // 9bit
+                    else
+                      S2CON &= ~(1 << 7);            // 8bit
+                    j = (MAIN_Fosc / 4) / COMx->UART_BaudRate; // 按1T计算
+                    if (j >= 65536UL)
+                      return 2; // 错误
+                    j = 65536UL - j;
+                    AUXR &= ~(1 << 4); // Timer stop
+                    AUXR &= ~(1 << 3); // Timer2 set As Timer
+                    AUXR |= (1 << 2);  // Timer2 set as 1T mode
+                    TH2 = (u8)(j >> 8);
+                    TL2 = (u8)j;
+                    IE2 &= ~(1 << 2); // 禁止中断
+                    AUXR |= (1 << 4); // Timer run enable
+                  }
+                  else
+                    return 2; // 模式错误
+                  if (COMx->UART_Interrupt == ENABLE)
+                    IE2 |= 1; // 允许中断
+                  else
+                    IE2 &= ~1; // 禁止中断
+                  if (COMx->UART_RxEnable == ENABLE)
+                    S2CON |= (1 << 4); // 允许接收
+                  else
+                    S2CON &= ~(1 << 4);              // 禁止接收
+                  P_SW2 = (P_SW2 & ~1) | (COMx->UART_P_SW & 0x01); // 切换IO
+                  return 0;
+                }
+              #endif
+ 175   1      #ifdef UART3
+                if (UARTx == UART3)
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 4   
+
+                {
+                  COM3.id = 3;
+                  COM3.TX_read = 0;
+                  COM3.TX_write = 0;
+                  COM3.B_TX_busy = 0;
+                  COM3.RX_Cnt = 0;
+                  COM3.RX_TimeOut = 0;
+                  COM3.B_RX_OK = 0;
+                  for (i = 0; i < COM_TX3_Lenth; i++)
+                    TX3_Buffer[i] = 0;
+                  for (i = 0; i < COM_RX3_Lenth; i++)
+                    RX3_Buffer[i] = 0;
+              
+                  if ((COMx->UART_Mode == UART_9bit_BRTx) || (COMx->UART_Mode == UART_8bit_BRTx)) // 可变波特率
+                  {
+                    if (COMx->UART_Priority > Priority_3)
+                      return 2;            // 错误
+                    UART3_Priority(COMx->UART_Priority); // 指定中断优先级(低到高) Priority_0,Priority_1,Priority_2,Priorit
+             -y_3
+                    if (COMx->UART_Mode == UART_9bit_BRTx)
+                      S3_9bit(); // 9bit
+                    else
+                      S3_8bit();                 // 8bit
+                    j = (MAIN_Fosc / 4) / COMx->UART_BaudRate; // 按1T计算
+                    if (j >= 65536UL)
+                      return 2; // 错误
+                    j = 65536UL - j;
+                    if (COMx->UART_BRT_Use == BRT_Timer3)
+                    {
+                      S3_BRT_UseTimer3(); // S3 BRT Use Timer3;
+                      TH3 = (u8)(j >> 8);
+                      TL3 = (u8)j;
+                      T4T3M &= 0xf0;
+                      T4T3M |= 0x0a; // Timer3 set As Timer, 1T mode, Start timer3
+                    }
+                    else if (COMx->UART_BRT_Use == BRT_Timer2)
+                    {
+                      AUXR &= ~(1 << 4);  // Timer stop
+                      S3_BRT_UseTimer2(); // S3 BRT Use Timer2;
+                      AUXR &= ~(1 << 3);  // Timer2 set As Timer
+                      AUXR |= (1 << 2); // Timer2 set as 1T mode
+                      TH2 = (u8)(j >> 8);
+                      TL2 = (u8)j;
+                      IE2 &= ~(1 << 2); // 禁止中断
+                      AUXR |= (1 << 4); // Timer run enable
+                    }
+                    else
+                      return 2; // 错误
+                  }
+                  else
+                    return 2; // 模式错误
+                  if (COMx->UART_Interrupt == ENABLE)
+                    S3_Int_Enable(); // 允许中断
+                  else
+                    S3_Int_Disable(); // 禁止中断
+                  if (COMx->UART_RxEnable == ENABLE)
+                    S3_RX_Enable(); // 允许接收
+                  else
+                    S3_RX_Disable();               // 禁止接收
+                  P_SW2 = (P_SW2 & ~2) | (COMx->UART_P_SW & 0x02); // 切换IO
+                  return 0;
+                }
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 5   
+
+              #endif
+ 239   1      #ifdef UART4
+                if (UARTx == UART4)
+                {
+                  COM4.id = 3;
+                  COM4.TX_read = 0;
+                  COM4.TX_write = 0;
+                  COM4.B_TX_busy = 0;
+                  COM4.RX_Cnt = 0;
+                  COM4.RX_TimeOut = 0;
+                  COM4.B_RX_OK = 0;
+                  for (i = 0; i < COM_TX4_Lenth; i++)
+                    TX4_Buffer[i] = 0;
+                  for (i = 0; i < COM_RX4_Lenth; i++)
+                    RX4_Buffer[i] = 0;
+              
+                  if ((COMx->UART_Mode == UART_9bit_BRTx) || (COMx->UART_Mode == UART_8bit_BRTx)) // 可变波特率
+                  {
+                    if (COMx->UART_Priority > Priority_3)
+                      return 2;            // 错误
+                    UART4_Priority(COMx->UART_Priority); // 指定中断优先级(低到高) Priority_0,Priority_1,Priority_2,Priorit
+             -y_3
+                    if (COMx->UART_Mode == UART_9bit_BRTx)
+                      S4_9bit(); // 9bit
+                    else
+                      S4_8bit();                 // 8bit
+                    j = (MAIN_Fosc / 4) / COMx->UART_BaudRate; // 按1T计算
+                    if (j >= 65536UL)
+                      return 2; // 错误
+                    j = 65536UL - j;
+                    if (COMx->UART_BRT_Use == BRT_Timer4)
+                    {
+                      S4_BRT_UseTimer4(); // S4 BRT Use Timer4;
+                      TH4 = (u8)(j >> 8);
+                      TL4 = (u8)j;
+                      T4T3M &= 0x0f;
+                      T4T3M |= 0xa0; // Timer4 set As Timer, 1T mode, Start timer4
+                    }
+                    else if (COMx->UART_BRT_Use == BRT_Timer2)
+                    {
+                      AUXR &= ~(1 << 4);  // Timer stop
+                      S4_BRT_UseTimer2(); // S4 BRT Use Timer2;
+                      AUXR &= ~(1 << 3);  // Timer2 set As Timer
+                      AUXR |= (1 << 2); // Timer2 set as 1T mode
+                      TH2 = (u8)(j >> 8);
+                      TL2 = (u8)j;
+                      IE2 &= ~(1 << 2); // 禁止中断
+                      AUXR |= (1 << 4); // Timer run enable
+                    }
+                    else
+                      return 2; // 错误
+                  }
+                  else
+                    return 2; // 模式错误
+                  if (COMx->UART_Interrupt == ENABLE)
+                    S4_Int_Enable(); // 允许中断
+                  else
+                    S4_Int_Disable(); // 禁止中断
+                  if (COMx->UART_RxEnable == ENABLE)
+                    S4_RX_Enable(); // 允许接收
+                  else
+                    S4_RX_Disable();               // 禁止接收
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 6   
+
+                  P_SW2 = (P_SW2 & ~4) | (COMx->UART_P_SW & 0x04); // 切换IO
+                  return 0;
+                }
+              #endif
+ 303   1        return 2; // 错误
+ 304   1      }
+ 305          
+ 306          /*********************************************************/
+ 307          
+ 308          /********************* UART1 函数 ************************/
+ 309          #ifdef UART1
+ 310          void TX1_write2buff(u8 dat) // 写入发送缓冲，指针+1
+ 311          {
+ 312   1        while (COM1.B_TX_busy)
+ 313   1          ;
+ 314   1        TX1_Buffer[COM1.TX_write] = dat; // 装发送缓冲
+ 315   1        if (++COM1.TX_write >= COM_TX1_Lenth)
+ 316   1          COM1.TX_write = 0;
+ 317   1      
+ 318   1        if (COM1.B_TX_busy == 0) // 空闲
+ 319   1        {
+ 320   2          COM1.B_TX_busy = 1; // 标志忙
+ 321   2          TI = 1;       // 触发发送中断
+ 322   2        }
+ 323   1      }
+ 324          
+ 325          void PrintString1(u8 *puts)
+ 326          {
+ 327   1        for (; *puts != 0; puts++)
+ 328   1          TX1_write2buff(*puts); // 遇到停止符0结束
+ 329   1      }
+ 330          
+ 331          void UART1_int(void) interrupt UART1_VECTOR
+ 332          {
+ 333   1        if (RI)
+ 334   1        {
+ 335   2          RI = 0;
+ 336   2          if (COM1.B_RX_OK == 0)
+ 337   2          {
+ 338   3            if (COM1.RX_Cnt >= COM_RX1_Lenth)
+ 339   3              COM1.RX_Cnt = 0;
+ 340   3            RX1_Buffer[COM1.RX_Cnt++] = SBUF;
+ 341   3            COM1.RX_TimeOut = TimeOutSet1;
+ 342   3          }
+ 343   2        }
+ 344   1      
+ 345   1        if (TI)
+ 346   1        {
+ 347   2          TI = 0;
+ 348   2          if (COM1.TX_read != COM1.TX_write)
+ 349   2          {
+ 350   3            SBUF = TX1_Buffer[COM1.TX_read];
+ 351   3            if (++COM1.TX_read >= COM_TX1_Lenth)
+ 352   3              COM1.TX_read = 0;
+ 353   3          }
+ 354   2          else
+ 355   2            COM1.B_TX_busy = 0;
+ 356   2        }
+ 357   1      }
+ 358          #endif
+ 359          
+ 360          /********************* UART2 函数 ************************/
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 7   
+
+ 361          #ifdef UART2
+              void TX2_write2buff(u8 dat) // 写入发送缓冲，指针+1
+              {
+                while (COM2.B_TX_busy)
+                  ;
+                TX2_Buffer[COM2.TX_write] = dat; // 装发送缓冲
+                if (++COM2.TX_write >= COM_TX2_Lenth)
+                  COM2.TX_write = 0;
+              
+                if (COM2.B_TX_busy == 0) // 空闲
+                {
+                  COM2.B_TX_busy = 1; // 标志忙
+                  SET_TI2();      // 触发发送中断
+                }
+              }
+              
+              void PrintString2(u8 *puts)
+              {
+                for (; *puts != 0; puts++)
+                  TX2_write2buff(*puts); // 遇到停止符0结束
+              }
+              
+              void UART2_int(void) interrupt UART2_VECTOR
+              {
+                if (RI2)
+                {
+                  CLR_RI2();
+                  if (COM2.B_RX_OK == 0)
+                  {
+                    if (COM2.RX_Cnt >= COM_RX2_Lenth)
+                      COM2.RX_Cnt = 0;
+                    RX2_Buffer[COM2.RX_Cnt++] = S2BUF;
+                    COM2.RX_TimeOut = TimeOutSet2;
+                  }
+                }
+              
+                if (TI2)
+                {
+                  CLR_TI2();
+                  if (COM2.TX_read != COM2.TX_write)
+                  {
+                    S2BUF = TX2_Buffer[COM2.TX_read];
+                    if (++COM2.TX_read >= COM_TX2_Lenth)
+                      COM2.TX_read = 0;
+                  }
+                  else
+                    COM2.B_TX_busy = 0;
+                }
+              }
+              #endif
+ 411          
+ 412          /********************* UART3 函数 ************************/
+ 413          #ifdef UART3
+              void TX3_write2buff(u8 dat) // 写入发送缓冲，指针+1
+              {
+                while (COM3.B_TX_busy)
+                  ;
+                TX3_Buffer[COM3.TX_write] = dat; // 装发送缓冲
+                if (++COM3.TX_write >= COM_TX3_Lenth)
+                  COM3.TX_write = 0;
+              
+                if (COM3.B_TX_busy == 0) // 空闲
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 8   
+
+                {
+                  COM3.B_TX_busy = 1; // 标志忙
+                  SET_TI3();      // 触发发送中断
+                }
+              }
+              
+              void PrintString3(u8 *puts)
+              {
+                for (; *puts != 0; puts++)
+                  TX3_write2buff(*puts); // 遇到停止符0结束
+              }
+              
+              void UART3_int(void) interrupt UART3_VECTOR
+              {
+                if (RI3)
+                {
+                  CLR_RI3();
+                  if (COM3.B_RX_OK == 0)
+                  {
+                    if (COM3.RX_Cnt >= COM_RX3_Lenth)
+                      COM3.RX_Cnt = 0;
+                    RX3_Buffer[COM3.RX_Cnt++] = S3BUF;
+                    COM3.RX_TimeOut = TimeOutSet3;
+                  }
+                }
+              
+                if (TI3)
+                {
+                  CLR_TI3();
+                  if (COM3.TX_read != COM3.TX_write)
+                  {
+                    S3BUF = TX3_Buffer[COM3.TX_read];
+                    if (++COM3.TX_read >= COM_TX3_Lenth)
+                      COM3.TX_read = 0;
+                  }
+                  else
+                    COM3.B_TX_busy = 0;
+                }
+              }
+              #endif
+ 463          
+ 464          /********************* UART4 函数 ************************/
+ 465          #ifdef UART4
+              void TX4_write2buff(u8 dat) // 写入发送缓冲，指针+1
+              {
+                while (COM4.B_TX_busy)
+                  ;
+                TX4_Buffer[COM4.TX_write] = dat; // 装发送缓冲
+                if (++COM4.TX_write >= COM_TX4_Lenth)
+                  COM4.TX_write = 0;
+              
+                if (COM4.B_TX_busy == 0) // 空闲
+                {
+                  COM4.B_TX_busy = 1; // 标志忙
+                  SET_TI4();      // 触发发送中断
+                }
+              }
+              
+              void PrintString4(u8 *puts)
+              {
+                for (; *puts != 0; puts++)
+                  TX4_write2buff(*puts); // 遇到停止符0结束
+C51 COMPILER V9.57.0.0   UART                                                              02/02/2026 13:32:07 PAGE 9   
+
+              }
+              
+              void UART4_int(void) interrupt UART4_VECTOR
+              {
+                if (RI4)
+                {
+                  CLR_RI4();
+                  if (COM4.B_RX_OK == 0)
+                  {
+                    if (COM4.RX_Cnt >= COM_RX4_Lenth)
+                      COM4.RX_Cnt = 0;
+                    RX4_Buffer[COM4.RX_Cnt++] = S4BUF;
+                    COM4.RX_TimeOut = TimeOutSet4;
+                  }
+                }
+              
+                if (TI4)
+                {
+                  CLR_TI4();
+                  if (COM4.TX_read != COM4.TX_write)
+                  {
+                    S4BUF = TX4_Buffer[COM4.TX_read];
+                    if (++COM4.TX_read >= COM_TX4_Lenth)
+                      COM4.TX_read = 0;
+                  }
+                  else
+                    COM4.B_TX_busy = 0;
+                }
+              }
+              #endif
+ 515          
+ 516          /*********************************************************/
+ 517          /*
+ 518          void COMx_write2buff(COMx_Define *COMx, u8 dat) //写入发送缓冲，指针+1
+ 519          {
+ 520            if(COMx->id == 1) TX1_write2buff(dat);
+ 521            if(COMx->id == 2) TX2_write2buff(dat);
+ 522            if(COMx->id == 3) TX3_write2buff(dat);
+ 523            if(COMx->id == 4) TX4_write2buff(dat);
+ 524          }
+ 525          
+ 526          void PrintString(COMx_Define *COMx, u8 *puts)
+ 527          {
+ 528            for (; *puts != 0;  puts++)  COMx_write2buff(COMx,*puts);   //遇到停止符0结束
+ 529          }
+ 530          */
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    601    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =    256    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      7       7
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

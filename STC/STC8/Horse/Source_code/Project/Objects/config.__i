@@ -1,0 +1,1 @@
+"..\Config\config.c" OPTIMIZE (8,SPEED) BROWSE INCDIR(..\BSP;..\Config;..\Main;..\STCLib) DEBUG OBJECTEXTEND PRINT(.\Listings\config.lst) TABS (2) OBJECT(.\Objects\config.obj)

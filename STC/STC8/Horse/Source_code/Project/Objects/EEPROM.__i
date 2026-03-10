@@ -1,0 +1,1 @@
+"..\STCLib\EEPROM.c" OPTIMIZE (8,SPEED) BROWSE INCDIR(..\BSP;..\Config;..\Main;..\STCLib) DEBUG OBJECTEXTEND PRINT(.\Listings\EEPROM.lst) TABS (2) OBJECT(.\Objects\EEPROM.obj)

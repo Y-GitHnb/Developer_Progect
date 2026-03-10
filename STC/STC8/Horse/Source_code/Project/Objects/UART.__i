@@ -1,0 +1,1 @@
+"..\STCLib\UART.C" OPTIMIZE (8,SPEED) BROWSE INCDIR(..\BSP;..\Config;..\Main;..\STCLib) DEBUG OBJECTEXTEND PRINT(.\Listings\UART.lst) TABS (2) OBJECT(.\Objects\UART.obj)

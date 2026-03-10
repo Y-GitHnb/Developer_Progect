@@ -1,0 +1,1 @@
+"..\BSP\ws2812.c" OPTIMIZE (8,SPEED) BROWSE INCDIR(..\BSP;..\Config;..\Main;..\STCLib) DEBUG OBJECTEXTEND PRINT(.\Listings\ws2812.lst) TABS (2) OBJECT(.\Objects\ws2812.obj)
