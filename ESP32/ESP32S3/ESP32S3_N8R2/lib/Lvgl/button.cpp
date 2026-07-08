@@ -102,6 +102,33 @@ static void ui_button_open_bluetooth(void)
 }
 
 /**
+ * @brief 绑定 模式页
+ */
+void ui_button_bind_modepage_menu(void)
+{
+	// 初始两个菜单文本回调
+	ui_button_item_t mode_items[] = {
+		{ui_ModeHWText, ui_button_open_infrared},
+		{ui_ModeLYText, ui_button_open_bluetooth},
+	};
+
+	ui_button_set_screen_menu(mode_items, 2);
+}
+
+/**
+ * @brief 绑定 口径页
+ */
+void ui_button_bind_kjpage_menu(void)
+{
+	ui_button_item_t kjpage_items[] = {
+		{ui_KJReadText, NULL},
+		{ui_KJWriteText, NULL},
+	};
+
+	ui_button_set_screen_menu(kjpage_items, 2);
+}
+
+/**
  * @brief 同步页面状态
  *
  * 每次轮询时检查当前页面。
@@ -114,7 +141,13 @@ static void ui_button_sync_screen_state(void)
 
 	if ((m_now_screen_state == ui_Mode) && (g_bound_screen != ui_Mode))
 	{
-		ui_button_bind_mode_menu(); // 绑定模式页菜单项
+		ui_button_bind_modepage_menu(); // 绑定模式页菜单项
+		return;
+	}
+
+	if ((m_now_screen_state == ui_KJPage) && (g_bound_screen != ui_KJPage))
+	{
+		ui_button_bind_kjpage_menu(); // 绑定口径页菜单项
 		return;
 	}
 
@@ -219,23 +252,6 @@ void ui_button_clear_bind(void)
 	g_menu_count = 0;
 	g_selected_index = 0;
 	g_bound_screen = NULL;
-}
-
-/**
- * @brief 绑定 模式页
- *
- * 将模式页的可选项注册到按键处理系统中
- * 使按键输入能够在模式页正确切换和确认菜单项
- */
-void ui_button_bind_mode_menu(void)
-{
-	// 初始两个菜单文本回调
-	ui_button_item_t mode_items[] = {
-		{ui_ModeHWText, ui_button_open_infrared},
-		{ui_ModeLYText, ui_button_open_bluetooth},
-	};
-
-	ui_button_set_screen_menu(mode_items, 2);
 }
 
 /**

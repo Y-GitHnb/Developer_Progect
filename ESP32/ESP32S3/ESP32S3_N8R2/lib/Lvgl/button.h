@@ -20,7 +20,8 @@ extern "C"
 
 	void ui_button_init(void);
 	void ui_button_clear_bind(void);
-	void ui_button_bind_mode_menu(void);
+	void ui_button_bind_modepage_menu(void);
+	void ui_button_bind_kjpage_menu(void);
 	void ui_button_set_screen_menu(const ui_button_item_t *items, uint8_t count);
 
 	void ui_button_task(void);
