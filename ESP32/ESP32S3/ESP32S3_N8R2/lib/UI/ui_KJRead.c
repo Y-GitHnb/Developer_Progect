@@ -65,13 +65,13 @@ void ui_KJRead_screen_init(void)
 
 	// TextSub
 	ui_KJReadTextSub = lv_textarea_create(ui_KJReadPanel);
-	lv_obj_set_width(ui_KJReadTextSub, 200);			  // 宽度 px
-	lv_obj_set_height(ui_KJReadTextSub, LV_SIZE_CONTENT); // 高度自适应
-	lv_obj_set_x(ui_KJReadTextSub, 0);
-	lv_obj_set_y(ui_KJReadTextSub, 30);
-	lv_obj_set_align(ui_KJReadTextSub, LV_ALIGN_TOP_MID);
-	lv_textarea_set_text(ui_KJReadTextSub, "正在读取口径");
-	lv_textarea_set_placeholder_text(ui_KJReadTextSub, "Placeholder...");
+	lv_obj_set_width(ui_KJReadTextSub, 200);							  // 宽度 px
+	lv_obj_set_height(ui_KJReadTextSub, LV_SIZE_CONTENT);				  // 高度自适应
+	lv_obj_set_x(ui_KJReadTextSub, 0);									  // X 坐标
+	lv_obj_set_y(ui_KJReadTextSub, 30);									  // Y 坐标
+	lv_obj_set_align(ui_KJReadTextSub, LV_ALIGN_TOP_MID);				  // 顶部居中
+	lv_textarea_set_text(ui_KJReadTextSub, "正在读取口径");				  // 文本
+	lv_textarea_set_placeholder_text(ui_KJReadTextSub, "Placeholder..."); // 占位符
 	lv_obj_clear_flag(ui_KJReadTextSub, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK |
 											LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
 											LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE |
@@ -83,41 +83,43 @@ void ui_KJRead_screen_init(void)
 	lv_obj_set_style_text_font(ui_KJReadTextSub, &ui_font_HeiFont20b4, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(ui_KJReadTextSub, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-	// 当前口径结果文本，默认隐藏；读取成功后可由业务代码取消隐藏并填入实际数值。
+	// Text 默认隐藏
 	ui_KJReadShowText = lv_textarea_create(ui_KJReadPanel);
-	lv_obj_set_width(ui_KJReadShowText, 200);
-	lv_obj_set_height(ui_KJReadShowText, LV_SIZE_CONTENT); /// 30
-	lv_obj_set_x(ui_KJReadShowText, 0);
-	lv_obj_set_y(ui_KJReadShowText, -20);
-	lv_obj_set_align(ui_KJReadShowText, LV_ALIGN_BOTTOM_MID);
-	lv_textarea_set_text(ui_KJReadShowText, "当前口径: ");
-	lv_textarea_set_placeholder_text(ui_KJReadShowText, "Placeholder...");
-	lv_obj_add_flag(ui_KJReadShowText, LV_OBJ_FLAG_HIDDEN); /// Flags
-	lv_obj_clear_flag(ui_KJReadShowText,
-					  LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
-						  LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-						  LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
-	lv_obj_set_style_text_color(ui_KJReadShowText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_opa(ui_KJReadShowText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_align(ui_KJReadShowText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_font(ui_KJReadShowText, &ui_font_HeiFont20b4, LV_PART_MAIN | LV_STATE_DEFAULT);
+	lv_obj_set_width(ui_KJReadShowText, 200);							   // 宽度 px
+	lv_obj_set_height(ui_KJReadShowText, LV_SIZE_CONTENT);				   // 高度自适应
+	lv_obj_set_x(ui_KJReadShowText, 0);									   // X 坐标
+	lv_obj_set_y(ui_KJReadShowText, -20);								   // Y 坐标
+	lv_obj_set_align(ui_KJReadShowText, LV_ALIGN_BOTTOM_MID);			   // 底部居中
+	lv_textarea_set_text(ui_KJReadShowText, "当前口径: ");				   // 文本
+	lv_textarea_set_placeholder_text(ui_KJReadShowText, "Placeholder..."); // 占位符
+	lv_obj_add_flag(ui_KJReadShowText, LV_OBJ_FLAG_HIDDEN);				   // 隐藏
+	lv_obj_clear_flag(ui_KJReadShowText, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK |
+											 LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
+											 LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE |
+											 LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
+											 LV_OBJ_FLAG_SCROLL_CHAIN);
+	lv_obj_set_style_text_color(ui_KJReadShowText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT); // 文本黑色
+	lv_obj_set_style_text_opa(ui_KJReadShowText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);						 // 文本不透明
+	lv_obj_set_style_text_align(ui_KJReadShowText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);	 // 文本居中
+	lv_obj_set_style_text_font(ui_KJReadShowText, &ui_font_HeiFont20b4, LV_PART_MAIN | LV_STATE_DEFAULT);	 // 文本字体
 
-	// 读取进度条，初始值 0。若 slider 模式为范围模式，同步清零左值。
+	// Slider 进度条
 	ui_KJReadSlider = lv_slider_create(ui_KJReadPanel);
-	lv_slider_set_value(ui_KJReadSlider, 0, LV_ANIM_OFF);
-	if (lv_slider_get_mode(ui_KJReadSlider) == LV_SLIDER_MODE_RANGE)
-		lv_slider_set_left_value(ui_KJReadSlider, 0,
-								 LV_ANIM_OFF);
-	lv_obj_set_width(ui_KJReadSlider, 100);
-	lv_obj_set_height(ui_KJReadSlider, 10);
-	lv_obj_set_x(ui_KJReadSlider, 0);
-	lv_obj_set_y(ui_KJReadSlider, 80);
-	lv_obj_set_align(ui_KJReadSlider, LV_ALIGN_TOP_MID);
-	lv_obj_clear_flag(ui_KJReadSlider, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
-										   LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
-										   LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
+	lv_slider_set_value(ui_KJReadSlider, 0, LV_ANIM_OFF);			 // 初始值 0，无动画
+	if (lv_slider_get_mode(ui_KJReadSlider) == LV_SLIDER_MODE_RANGE) // 如果 slider 模式为范围模式
+		lv_slider_set_left_value(ui_KJReadSlider, 0, LV_ANIM_OFF);	 // 同步清零左值
+	lv_obj_set_width(ui_KJReadSlider, 100);							 // 宽度 px
+	lv_obj_set_height(ui_KJReadSlider, 10);							 // 高度 px
+	lv_obj_set_x(ui_KJReadSlider, 0);								 // X 坐标
+	lv_obj_set_y(ui_KJReadSlider, 80);								 // Y 坐标
+	lv_obj_set_align(ui_KJReadSlider, LV_ALIGN_TOP_MID);			 // 顶部居中
+	lv_obj_clear_flag(ui_KJReadSlider, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK |
+										   LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
+										   LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE |
+										   LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
+										   LV_OBJ_FLAG_SCROLL_CHAIN);
 
-	// slider 和页面根对象分别监听点击/加载事件。
+	// slider 页面 点击/加载事件
 	lv_obj_add_event_cb(ui_KJReadSlider, ui_event_KJReadSlider, LV_EVENT_ALL, NULL);
 	lv_obj_add_event_cb(ui_KJRead, ui_event_KJRead, LV_EVENT_ALL, NULL);
 }

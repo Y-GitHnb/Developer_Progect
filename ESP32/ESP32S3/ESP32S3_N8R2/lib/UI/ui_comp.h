@@ -19,15 +19,12 @@ extern "C"
 {
 #endif
 
-	// 组件收到子对象查询事件时，根据索引返回内部子对象。
-	void get_component_child_event_cb(lv_event_t *e);
-	// 组件删除时释放子对象索引数组。
-	void del_component_child_event_cb(lv_event_t *e);
-
-	// 外部获取组件子对象的统一入口。
-	lv_obj_t *ui_comp_get_child(lv_obj_t *comp, uint32_t child_idx);
-	// 自定义组件查询事件 ID，在 ui_init() 中注册。
 	extern uint32_t LV_EVENT_GET_COMP_CHILD;
+
+	lv_obj_t *ui_comp_get_child(lv_obj_t *comp, uint32_t child_idx); // 外部获取组件子对象的统一入口
+	void get_component_child_event_cb(lv_event_t *e);				 // 组件收到子对象查询事件时，根据索引返回内部子对象
+	void del_component_child_event_cb(lv_event_t *e);				 // 组件删除时释放子对象索引数组
+
 #include "ui_comp_subitem.h"
 
 #ifdef __cplusplus

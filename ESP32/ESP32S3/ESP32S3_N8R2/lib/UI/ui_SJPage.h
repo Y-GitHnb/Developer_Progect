@@ -17,24 +17,18 @@ extern "C"
 #endif
 
 	// SCREEN: ui_SJPage
-	// Screen lifecycle declarations.
-	void ui_SJPage_screen_init(void);
-	// Screen lifecycle declarations.
-	void ui_SJPage_screen_destroy(void);
-	// Screen object declarations.
+
 	extern lv_obj_t *ui_SJPage;
-	// Screen object declarations.
 	extern lv_obj_t *ui_SJText;
-	// Screen object declarations.
 	extern lv_obj_t *ui_KJContainer1;
-	// Screen lifecycle declarations.
-	void ui_event_SJReadText(lv_event_t *e);
-	// Screen object declarations.
 	extern lv_obj_t *ui_SJReadText;
-	// Screen lifecycle declarations.
-	void ui_event_SJWriteText(lv_event_t *e);
-	// Screen object declarations.
 	extern lv_obj_t *ui_SJWriteText;
+
+	void ui_SJPage_screen_init(void);
+	void ui_SJPage_screen_destroy(void);
+	void ui_event_SJReadText(lv_event_t *e);
+	void ui_event_SJWriteText(lv_event_t *e);
+
 	// CUSTOM VARIABLES
 
 #ifdef __cplusplus

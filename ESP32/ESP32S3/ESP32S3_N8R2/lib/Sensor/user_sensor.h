@@ -8,7 +8,7 @@
 
 #include <lvgl.h>
 
-#define TFT_BRIGHTNESS 100 // фад╩аа╤х 0-255
+#define TFT_BRIGHTNESS 100 // Е╠▐Е╧∙Д╨╝Е╨╕ 0-255
 
 extern TFT_eSPI tft;
 

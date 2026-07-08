@@ -17,20 +17,16 @@ extern "C"
 #endif
 
 	// SCREEN: ui_KJWrite
-	// Screen lifecycle declarations.
-	void ui_KJWrite_screen_init(void);
-	// Screen lifecycle declarations.
-	void ui_KJWrite_screen_destroy(void);
-	// Screen object declarations.
+
 	extern lv_obj_t *ui_KJWrite;
-	// Screen object declarations.
 	extern lv_obj_t *ui_KJWriteContainer;
-	// Screen object declarations.
 	extern lv_obj_t *ui_KJWriteTextSub;
-	// Screen lifecycle declarations.
-	void ui_event_KJWriteRoller(lv_event_t *e);
-	// Screen object declarations.
 	extern lv_obj_t *ui_KJWriteRoller;
+
+	void ui_KJWrite_screen_init(void);
+	void ui_KJWrite_screen_destroy(void);
+	void ui_event_KJWriteRoller(lv_event_t *e);
+
 	// CUSTOM VARIABLES
 
 #ifdef __cplusplus

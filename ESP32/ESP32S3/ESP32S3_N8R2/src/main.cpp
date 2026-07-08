@@ -1,21 +1,24 @@
-ï»¿#include "user_pin.h"
+#include "user_pin.h"
 #include "user_sensor.h"
-#include "ui_button.h"
+#include "button.h"
+#include "batter.h"
 
 #include <ui.h>
 
 void setup(void)
 {
-	user_pinInit();
-	user_sensorInit();
+	user_pinInit();	   // Òý½Å
+	user_sensorInit(); // ÍâÉè
 
-	ui_init();
-	ui_button_init();
+	ui_init();		  // Ò³Ãæ
+	ui_button_init(); // °´¼ü
+	ui_batter_init(); // µç³Ø
 }
 
 void loop()
 {
 	ui_button_task();
-	lv_timer_handler();
-	delay(5);
+	ui_batter_task();
+
+	ui_task();
 }

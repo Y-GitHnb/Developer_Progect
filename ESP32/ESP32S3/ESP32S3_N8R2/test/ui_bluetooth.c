@@ -5,22 +5,22 @@
 
 #include "ui.h"
 
-lv_obj_t *ui_bluetooth = NULL; // LVGL ¼¸ºõËùÓĞ¿Ø¼ş¡¢Ò³Ãæ¡¢°´Å¥¡¢±êÇ©¶¼ÊÇ lv_obj_t ¶ÔÏó
+lv_obj_t *ui_bluetooth = NULL; // LVGL å‡ ä¹æ‰€æœ‰æ§ä»¶ã€é¡µé¢ã€æŒ‰é’®ã€æ ‡ç­¾éƒ½æ˜¯ lv_obj_t å¯¹è±¡
 // event funtions
 
 // build funtions
 
 void ui_bluetooth_screen_init(void)
 {
-	ui_bluetooth = lv_obj_create(NULL);						 // ´´½¨Ò»¸öÆÁÄ»
-	lv_obj_clear_flag(ui_bluetooth, LV_OBJ_FLAG_SCROLLABLE); // Çå³ı¿É¹ö¶¯±êÖ¾
-	// ÉèÖÃÒ³Ãæ±³¾°ÑÕÉ«
+	ui_bluetooth = lv_obj_create(NULL);						 // åˆ›å»ºä¸€ä¸ªå±å¹•
+	lv_obj_clear_flag(ui_bluetooth, LV_OBJ_FLAG_SCROLLABLE); // æ¸…é™¤å¯æ»šåŠ¨æ ‡å¿—
+	// è®¾ç½®é¡µé¢èƒŒæ™¯é¢œè‰²
 	lv_obj_set_style_bg_color(ui_bluetooth, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-	// ÉèÖÃ±³¾°²»Í¸Ã÷¶È£¨0-255£©
+	// è®¾ç½®èƒŒæ™¯ä¸é€æ˜åº¦ï¼ˆ0-255ï¼‰
 	lv_obj_set_style_bg_opa(ui_bluetooth, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 }
 
-// É¾³ıÕâ¸ö LVGL ¶ÔÏó£¬Í¬Ê±ËüµÄ×Ó¿Ø¼şÒ²»áÒ»Æğ±»É¾³ı
+// åˆ é™¤è¿™ä¸ª LVGL å¯¹è±¡ï¼ŒåŒæ—¶å®ƒçš„å­æ§ä»¶ä¹Ÿä¼šä¸€èµ·è¢«åˆ é™¤
 void ui_bluetooth_screen_destroy(void)
 {
 	if (ui_bluetooth)

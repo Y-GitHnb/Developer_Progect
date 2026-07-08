@@ -23,24 +23,58 @@ typedef enum
 } WS2812_COLOR;
 
 // ---------- matrix key 4*5 ---------- */
-#define KEY_Line1
-#define KEY_Line2
-#define KEY_Line3
-#define KEY_Line4
-#define KEY_Line5
-#define KEY_List1
-#define KEY_List2
-#define KEY_List3
-#define KEY_List4
+#define KEY_Line1 14
+#define KEY_Line2 13
+#define KEY_Line3 12
+#define KEY_Line4 11
+#define KEY_Line5 10
 
-#define KEY_SELECT 19
-#define KEY_CONFIRM 20
+#define KEY_List1 8
+#define KEY_List2 3
+#define KEY_List3 46
+#define KEY_List4 9
+
+#define MATRIX_KEY_DELAY_MS 20
+
+enum KEY_MENU
+{
+	KEY_NONE,
+
+	KEY_F1,
+	KEY_F2,
+	KEY_F3,
+	KEY_F4,
+
+	KEY_1,
+	KEY_2,
+	KEY_3,
+	KEY_UP,
+
+	KEY_4,
+	KEY_5,
+	KEY_6,
+	KEY_DOWN,
+
+	KEY_7,
+	KEY_8,
+	KEY_9,
+	KEY_ESC,
+
+	KEY_LEFT,
+	KEY_0,
+	KEY_RIGHT,
+	KEY_ENT
+};
 
 // ---------- UART ---------- */
 // #define U0TXD 43
 // #define U0RXD 44
 #define U1TXD 17
 #define U1RXD 18
+
+// ---------- Batter ---------- */
+#define ADC_BATTER 1
+#define ADC_RESOLUTION 12
 
 // ---------- TFTLCD ---------- */
 // #define TFT_MISO  8
@@ -52,6 +86,8 @@ typedef enum
 // #define TFT_BL    16 // LED back-light
 
 void user_pinInit(void);
-void showColor(WS2812_COLOR color);
+
+void show_led_color(WS2812_COLOR color);
+uint8_t read_matrix_key_can(void);
 
 #endif // __USER_PIN_H

@@ -16,9 +16,8 @@
 
 ///////////////////// VARIABLES ////////////////////
 
-// EVENTS
-// SquareLine 生成的“初始动作”对象句柄。
-// 当前项目没有在这里挂载额外动作，但保留该对象可以兼容生成器的标准结构。
+// SquareLine 生成的“初始动作”对象句柄
+// 当前项目没有在这里挂载额外动作，但保留该对象可以兼容生成器的标准结构
 lv_obj_t *ui____initial_actions0;
 
 ///////////////////// ANIMATIONS ////////////////////
@@ -28,36 +27,30 @@ lv_obj_t *ui____initial_actions0;
 ///////////////////// SCREENS ////////////////////
 
 /**
- * 初始化 UI 系统：
- * 1. 注册组件子对象查询事件，支持组件内部控件的索引
- * 2. 获取默认显示设备，并创建 LVGL 默认主题，设置主色和强调色
- * 3. 依次创建各个页面对象，保存到全局 lv_obj_t* 变量中
- * 4. 创建初始动作对象，作为 SquareLine 生成器的动作链载体
- * 5. 加载默认首屏：模式选择页面
+ * @brief 初始化 UI 系统
+ *
+ * 该函数负责完成 LVGL 界面系统的初始化工作，包括注册
+ * 组件事件、创建默认主题、初始化各个页面对象，并加载
+ * 默认首屏。调用该函数后，UI 系统即可正常显示和交互。
  */
 void ui_init(void)
 {
-	// 注册组件子对象查询事件
-	// ui_comp_get_child() 会通过这个事件向组件请求指定索引的子控件
-	LV_EVENT_GET_COMP_CHILD = lv_event_register_id();
-
-	// 获取当前默认显示设备，用于绑定 LVGL 主题
-	lv_disp_t *dispp = lv_disp_get_default();
+	LV_EVENT_GET_COMP_CHILD = lv_event_register_id(); // 注册组件子对象查询事件
+	lv_disp_t *dispp = lv_disp_get_default();		  // 获取默认显示设备
 
 	// 创建默认主题：
-	// - 主色使用蓝色，用于按钮、进度等主视觉元素
-	// - 强调色使用红色，用于警告或重点状态
-	// - false 表示不启用暗色主题
+	// - 主色使用蓝色（用于按钮、进度等主视觉元素）
+	// - 强调色使用红色（用于警告或重点状态）
+	// - false 不启用暗色主题
 	// - LV_FONT_DEFAULT 使用 LVGL 当前配置的默认字体
 	lv_theme_t *theme = lv_theme_default_init(dispp, lv_palette_main(LV_PALETTE_BLUE),
 											  lv_palette_main(LV_PALETTE_RED),
 											  false, LV_FONT_DEFAULT);
 
-	// 将主题应用到默认显示设备。后续创建的控件会继承这套默认样式
-	lv_disp_set_theme(dispp, theme);
+	lv_disp_set_theme(dispp, theme); // 将主题应用到默认显示设备
 
 	// 依次创建各个页面对象
-	// 每个 *_screen_init() 会创建本页面的根对象、子控件、样式和事件绑定
+	// 创建本页面的根对象、子控件、样式和事件绑定
 	// 这些页面对象会被保存到对应的全局 lv_obj_t* 变量中，供页面跳转时复用
 	ui_Mode_screen_init();
 	ui_KJPage_screen_init();
@@ -69,21 +62,17 @@ void ui_init(void)
 	ui_Infrared_screen_init();
 	ui_Bluetooth_screen_init();
 
-	// 创建初始动作对象
+	ui____initial_actions0 = lv_obj_create(NULL); // 创建初始动作对象
 	// SquareLine 生成器会保留这个对象作为初始动作链的载体，即使当前没有额外动作也需要初始化
-	ui____initial_actions0 = lv_obj_create(NULL);
 
-	// 加载默认首屏：模式选择页面
-	lv_disp_load_scr(ui_Mode);
+	lv_disp_load_scr(ui_Mode); // 加载默认首屏：模式选择
 }
 
 /**
- * 销毁 UI 系统：
- * 1. 按页面创建顺序依次调用 *_screen_destroy()，释放每个页面的根对象和子控件
- * 2. 每个 *_screen_destroy() 内部会把对应的全局 lv_obj_t* 变量置为 NULL，避免悬空指针
- * 3. 释放初始动作对象 ui____initial_actions0
+ * @brief 销毁 UI 系统
  *
- * 注意：如果后续还需要重新创建 UI，需要再次调用 ui_init() 来重新初始化页面和主题
+ * 依次销毁各个页面对象，并释放初始动作对象，确保 LVGL
+ * 对象资源被正确清理，避免内存泄漏。
  */
 void ui_destroy(void)
 {

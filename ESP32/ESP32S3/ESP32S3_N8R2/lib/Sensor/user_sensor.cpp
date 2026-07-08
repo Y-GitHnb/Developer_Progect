@@ -3,15 +3,15 @@
 
 TFT_eSPI tft = TFT_eSPI(TFT_HEIGHT, TFT_WIDTH);
 
-static lv_disp_draw_buf_t draw_buf;					   // LVGL ÏÔÊ¾»º³åÇø
-static lv_color_t lv_buf[TFT_HEIGHT * TFT_WIDTH / 10]; // 10 ·ÖÖ®Ò»ÆÁÄ»»º³åÇø£¬Ê¡ÄÚ´æ
+static lv_disp_draw_buf_t draw_buf;					   // LVGL æ˜¾ç¤ºç¼“å†²åŒº
+static lv_color_t lv_buf[TFT_HEIGHT * TFT_WIDTH / 10]; // 10 åˆ†ä¹‹ä¸€å±å¹•ç¼“å†²åŒºï¼Œçœå†…å­˜
 
 /**
- * Ë¢ĞÂÏÔÊ¾ÆÁ»Øµ÷º¯Êı
- * LVGL »áµ÷ÓÃ´Ëº¯Êı½«»º³åÇøµÄÄÚÈİĞ´ÈëÏÔÊ¾ÆÁ
- * @param disp: Ö¸ÏòÏÔÊ¾Çı¶¯µÄÖ¸Õë
- * @param area: ÒªË¢ĞÂµÄÇøÓò
- * @param color_p: Ö¸ÏòÒªĞ´ÈëµÄÑÕÉ«Êı¾İµÄÖ¸Õë
+ * åˆ·æ–°æ˜¾ç¤ºå±å›è°ƒå‡½æ•°
+ * LVGL ä¼šè°ƒç”¨æ­¤å‡½æ•°å°†ç¼“å†²åŒºçš„å†…å®¹å†™å…¥æ˜¾ç¤ºå±
+ * @param disp: æŒ‡å‘æ˜¾ç¤ºé©±åŠ¨çš„æŒ‡é’ˆ
+ * @param area: è¦åˆ·æ–°çš„åŒºåŸŸ
+ * @param color_p: æŒ‡å‘è¦å†™å…¥çš„é¢œè‰²æ•°æ®çš„æŒ‡é’ˆ
  */
 /* Display flushing */
 void my_disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color_p)
@@ -19,33 +19,33 @@ void my_disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color
 	uint32_t w = (area->x2 - area->x1 + 1);
 	uint32_t h = (area->y2 - area->y1 + 1);
 
-	tft.startWrite();										 // ¿ªÊ¼Ğ´ÈëÊı¾İ
-	tft.setAddrWindow(area->x1, area->y1, w, h);			 // Ğ´ÈëÇøÓò
-	tft.pushColors((uint16_t *)&color_p->full, w * h, true); // Ğ´ÈëÑÕÉ«
-	tft.endWrite();											 // ½áÊøĞ´ÈëÊı¾İ
+	tft.startWrite();										 // å¼€å§‹å†™å…¥æ•°æ®
+	tft.setAddrWindow(area->x1, area->y1, w, h);			 // å†™å…¥åŒºåŸŸ
+	tft.pushColors((uint16_t *)&color_p->full, w * h, true); // å†™å…¥é¢œè‰²
+	tft.endWrite();											 // ç»“æŸå†™å…¥æ•°æ®
 
-	lv_disp_flush_ready(disp); // LVGL Ë¢ĞÂÍê³É
+	lv_disp_flush_ready(disp); // LVGL åˆ·æ–°å®Œæˆ
 }
 
 /**
- * ¶ÁÈ¡´¥ÃşÆÁ»Øµ÷º¯Êı
- * LVGL »áµ÷ÓÃ´Ëº¯Êı»ñÈ¡´¥ÃşÆÁµÄ×´Ì¬ºÍ×ø±ê
- * @param indev_driver: Ö¸ÏòÊäÈëÉè±¸Çı¶¯µÄÖ¸Õë
- * @param data: Ö¸ÏòÊäÈëÉè±¸Êı¾İµÄÖ¸Õë£¬ÓÃÓÚ·µ»Ø´¥Ãş×´Ì¬
+ * è¯»å–è§¦æ‘¸å±å›è°ƒå‡½æ•°
+ * LVGL ä¼šè°ƒç”¨æ­¤å‡½æ•°è·å–è§¦æ‘¸å±çš„çŠ¶æ€å’Œåæ ‡
+ * @param indev_driver: æŒ‡å‘è¾“å…¥è®¾å¤‡é©±åŠ¨çš„æŒ‡é’ˆ
+ * @param data: æŒ‡å‘è¾“å…¥è®¾å¤‡æ•°æ®çš„æŒ‡é’ˆï¼Œç”¨äºè¿”å›è§¦æ‘¸çŠ¶æ€
  */
 /*Read the touchpad*/
 void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
 {
 	uint16_t touchX = 0, touchY = 0;
 
-	bool touched = false; // Ã»ÓĞ´¥Ãş
-	// tft.getTouch(&touchX, &touchY, 600);// »ñÈ¡´¥Ãş×ø±ê£¬ãĞÖµ 600
+	bool touched = false; // æ²¡æœ‰è§¦æ‘¸
+	// tft.getTouch(&touchX, &touchY, 600);// è·å–è§¦æ‘¸åæ ‡ï¼Œé˜ˆå€¼ 600
 
 	if (!touched)
 		data->state = LV_INDEV_STATE_REL;
 	else
 	{
-		data->state = LV_INDEV_STATE_PR; // ´¥Ãş×´Ì¬Îª°´ÏÂ
+		data->state = LV_INDEV_STATE_PR; // è§¦æ‘¸çŠ¶æ€ä¸ºæŒ‰ä¸‹
 
 		/*Set the coordinates*/
 		data->point.x = touchX;
@@ -60,37 +60,37 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data)
 }
 
 /**
- * ³õÊ¼»¯´«¸ĞÆ÷ºÍÏÔÊ¾ÆÁ
+ * åˆå§‹åŒ–ä¼ æ„Ÿå™¨å’Œæ˜¾ç¤ºå±
  */
 void user_sensorInit(void)
 {
 	Serial.begin(115200);
-	// ²¨ÌØÂÊ2400£¬Êı¾İÎ»8£¬Í£Ö¹Î»1£¬Ê¹ÓÃ UART1 µÄ RXD ºÍ TXD Òı½Å
+	// æ³¢ç‰¹ç‡2400ï¼Œæ•°æ®ä½8ï¼Œåœæ­¢ä½1ï¼Œä½¿ç”¨ UART1 çš„ RXD å’Œ TXD å¼•è„š
 	Serial2.begin(2400, SERIAL_8N1, U1RXD, U1TXD);
 
-	// LVGL ºÍ eSPI ³õÊ¼»¯ÓĞË³Ğò
+	// LVGL å’Œ eSPI åˆå§‹åŒ–æœ‰é¡ºåº
 	lv_init();
 
 	tft.begin();
-	tft.setRotation(1);		   // ÉèÖÃÏÔÊ¾µÄĞı×ª (0-3)
-	tft.fillScreen(TFT_BLACK); // Ìî³äÆÁÄ»
-	// tft.invertDisplay(0);	// ·´×ªËùÓĞÏÔÊ¾ÑÕÉ«: 0Õı³£, 1·´×ª
-	// tft.setTextColor(TFT_BLACK, TFT_WHITE);	// ÉèÖÃÎÄ±¾ÑÕÉ«+±³¾°É«
-	// tft.setTextSize(1);	// ÉèÖÃÎÄ±¾´óĞ¡(1-7)
+	tft.setRotation(1);		   // è®¾ç½®æ˜¾ç¤ºçš„æ—‹è½¬ (0-3)
+	tft.fillScreen(TFT_BLACK); // å¡«å……å±å¹•
+	// tft.invertDisplay(0);	// åè½¬æ‰€æœ‰æ˜¾ç¤ºé¢œè‰²: 0æ­£å¸¸, 1åè½¬
+	// tft.setTextColor(TFT_BLACK, TFT_WHITE);	// è®¾ç½®æ–‡æœ¬é¢œè‰²+èƒŒæ™¯è‰²
+	// tft.setTextSize(1);	// è®¾ç½®æ–‡æœ¬å¤§å°(1-7)
 
-	// ³õÊ¼»¯»º³åÇø
+	// åˆå§‹åŒ–ç¼“å†²åŒº
 	lv_disp_draw_buf_init(&draw_buf, lv_buf, NULL, TFT_HEIGHT * TFT_WIDTH / 10);
 
-	/*Initialize the display*/ // ÏÔÊ¾Çı¶¯
+	/*Initialize the display*/ // æ˜¾ç¤ºé©±åŠ¨
 	static lv_disp_drv_t disp_drv;
 	lv_disp_drv_init(&disp_drv);
-	disp_drv.hor_res = TFT_HEIGHT;	   // Ë®Æ½·Ö±æÂÊ
-	disp_drv.ver_res = TFT_WIDTH;	   // ´¹Ö±·Ö±æÂÊ
-	disp_drv.flush_cb = my_disp_flush; // Ë¢ĞÂ»Øµ÷º¯Êı
+	disp_drv.hor_res = TFT_HEIGHT;	   // æ°´å¹³åˆ†è¾¨ç‡
+	disp_drv.ver_res = TFT_WIDTH;	   // å‚ç›´åˆ†è¾¨ç‡
+	disp_drv.flush_cb = my_disp_flush; // åˆ·æ–°å›è°ƒå‡½æ•°
 	disp_drv.draw_buf = &draw_buf;
 	lv_disp_drv_register(&disp_drv);
 
-	/*Initialize the (dummy) input device driver*/ // ´¥ÃşÇı¶¯
+	/*Initialize the (dummy) input device driver*/ // è§¦æ‘¸é©±åŠ¨
 	static lv_indev_drv_t indev_drv;
 	lv_indev_drv_init(&indev_drv);
 	indev_drv.type = LV_INDEV_TYPE_POINTER;

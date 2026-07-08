@@ -13,18 +13,30 @@
 
 #include "ui_helpers.h"
 
+/**
+ * @brief 设置 bar 控件的值
+ * @param target 目标 bar 控件
+ * @param id 属性标识，区分是否带动画
+ * @param val 要设置的值
+ * @note id 为 _UI_BAR_PROPERTY_VALUE_WITH_ANIM 时带动画设置，_UI_BAR_PROPERTY_VALUE 时立即设置
+ */
 void _ui_bar_set_property(lv_obj_t *target, int id, int val)
 {
-	// bar 值设置分为带动画和不带动画两种，便于生成器复用同一个函数。
 	if (id == _UI_BAR_PROPERTY_VALUE_WITH_ANIM)
 		lv_bar_set_value(target, val, LV_ANIM_ON);
 	if (id == _UI_BAR_PROPERTY_VALUE)
 		lv_bar_set_value(target, val, LV_ANIM_OFF);
 }
 
+/**
+ * @brief 设置基本 LVGL 对象的属性
+ * @param target 目标 LVGL 对象
+ * @param id 属性标识，区分要设置的具体属性
+ * @param val 要设置的值
+ * @note id 可为 _UI_BASIC_PROPERTY_POSITION_X/Y/WIDTH/HEIGHT，对应设置对象的 X/Y 坐标或宽高
+ */
 void _ui_basic_set_property(lv_obj_t *target, int id, int val)
 {
-	// 通用对象基础几何属性设置：x、y、宽、高。
 	if (id == _UI_BASIC_PROPERTY_POSITION_X)
 		lv_obj_set_x(target, val);
 	if (id == _UI_BASIC_PROPERTY_POSITION_Y)
@@ -35,95 +47,166 @@ void _ui_basic_set_property(lv_obj_t *target, int id, int val)
 		lv_obj_set_height(target, val);
 }
 
+/**
+ * @brief 设置下拉框控件的属性
+ * @param target 目标下拉框控件
+ * @param id 属性标识，区分要设置的具体属性
+ * @param val 要设置的值
+ * @note 当前只封装“设置选中项”
+ */
 void _ui_dropdown_set_property(lv_obj_t *target, int id, int val)
 {
-	// 下拉框当前只封装“设置选中项”。
-	if (id == _UI_DROPDOWN_PROPERTY_SELECTED)
+	if (id == _UI_DROPDOWN_PROPERTY_SELECTED) // 当前只封装“设置选中项”
 		lv_dropdown_set_selected(target, val);
 }
 
+/**
+ * @brief 设置图片控件的属性
+ * @param target 目标图片控件
+ * @param id 属性标识，区分要设置的具体属性
+ * @param val 要设置的值
+ * @note 当前只封装“切换图片资源”
+ */
 void _ui_image_set_property(lv_obj_t *target, int id, uint8_t *val)
 {
-	// 切换图片控件资源。val 通常指向 LVGL 图片描述或资源地址。
 	if (id == _UI_IMAGE_PROPERTY_IMAGE)
-		lv_img_set_src(target, val);
+		lv_img_set_src(target, val); // val 通常指向 LVGL 图片描述或资源地址
 }
 
+/**
+ * @brief 设置标签控件的属性
+ * @param target 目标标签控件
+ * @param id 属性标识，区分要设置的具体属性
+ * @param val 要设置的值
+ * @note 当前只封装“设置文本内容”
+ */
 void _ui_label_set_property(lv_obj_t *target, int id, const char *val)
 {
-	// 更新 label 文本内容。
 	if (id == _UI_LABEL_PROPERTY_TEXT)
-		lv_label_set_text(target, val);
+		lv_label_set_text(target, val); // 更新 label 文本内容
 }
 
+/**
+ * @brief 设置滚轮控件的选中项
+ * @param target 目标滚轮控件
+ * @param id 属性标识，区分是否带动画
+ * @param val 要设置的选中项索引
+ * @note id 为 _UI_ROLLER_PROPERTY_SELECTED_WITH_ANIM 时带动画设置，_UI_ROLLER_PROPERTY_SELECTED 时立即设置
+ */
 void _ui_roller_set_property(lv_obj_t *target, int id, int val)
 {
-	// roller 选中项设置，支持动画和立即切换。
 	if (id == _UI_ROLLER_PROPERTY_SELECTED_WITH_ANIM)
 		lv_roller_set_selected(target, val, LV_ANIM_ON);
 	if (id == _UI_ROLLER_PROPERTY_SELECTED)
 		lv_roller_set_selected(target, val, LV_ANIM_OFF);
 }
 
+/**
+ * @brief 设置滑块控件的值
+ * @param target 目标滑块控件
+ * @param id 属性标识，区分是否带动画
+ * @param val 要设置的值
+ * @note id 为 _UI_SLIDER_PROPERTY_VALUE_WITH_ANIM 时带动画设置，_UI_SLIDER_PROPERTY_VALUE 时立即设置
+ */
 void _ui_slider_set_property(lv_obj_t *target, int id, int val)
 {
-	// slider 值设置，支持动画和立即切换。
 	if (id == _UI_SLIDER_PROPERTY_VALUE_WITH_ANIM)
 		lv_slider_set_value(target, val, LV_ANIM_ON);
 	if (id == _UI_SLIDER_PROPERTY_VALUE)
 		lv_slider_set_value(target, val, LV_ANIM_OFF);
 }
 
-// 根据需要创建目标页面，然后用指定动画加载。
+/**
+ * @brief 切换屏幕
+ * @param target 目标页面对象指针
+ * @param fademode 页面切换动画类型
+ * @param spd 动画速度
+ * @param delay 动画延迟
+ * @param target_init 页面初始化回调
+ * @note 如果页面对象为空，会调用 target_init 创建页面，然后用指定动画加载
+ */
 void _ui_screen_change(lv_obj_t **target, lv_scr_load_anim_t fademode, int spd, int delay, void (*target_init)(void))
 {
-	// 页面对象为空时才调用 init，避免重复创建同一页面。
-	if (*target == NULL)
+	if (*target == NULL) // 页面对象为空时才调用 init，避免重复创建同一页面
 		target_init();
 	lv_scr_load_anim(*target, fademode, spd, delay, false);
 }
 
-// 页面可释放时调用对应销毁回调。
+/**
+ * @brief 删除屏幕
+ * @param target 页面销毁回调
+ * @note 页面可释放时调用对应销毁回调
+ */
 void _ui_screen_delete(void (*target)(void))
 {
 	if (target != NULL)
-	{
 		target();
-	}
 }
 
+/**
+ * @brief 递增 arc 控件的值
+ * @param target 目标 arc 控件
+ * @param val 要递增的值
+ * @note 递增后会主动发送 LV_EVENT_VALUE_CHANGED 事件，方便依赖值变化的回调执行
+ */
 void _ui_arc_increment(lv_obj_t *target, int val)
 {
-	// arc 递增后主动发送 VALUE_CHANGED，让依赖值变化的回调也能执行。
+	// arc 递增后主动发送 VALUE_CHANGED，让依赖值变化的回调也能执行
 	int old = lv_arc_get_value(target);
 	lv_arc_set_value(target, old + val);
 	lv_event_send(target, LV_EVENT_VALUE_CHANGED, 0);
 }
 
+/**
+ * @brief 递增 bar 控件的值
+ * @param target 目标 bar 控件
+ * @param val 要递增的值
+ * @param anm 是否带动画
+ * @note 递增仅更新显示值，不额外发送事件
+ */
 void _ui_bar_increment(lv_obj_t *target, int val, int anm)
 {
-	// bar 递增仅更新显示值，不额外发送事件。
+	// bar 递增仅更新显示值，不额外发送事件
 	int old = lv_bar_get_value(target);
 	lv_bar_set_value(target, old + val, anm);
 }
 
+/**
+ * @brief 递增 slider 控件的值
+ * @param target 目标 slider 控件
+ * @param val 要递增的值
+ * @param anm 是否带动画
+ * @note 递增后会主动发送 LV_EVENT_VALUE_CHANGED 事件，方便同步文本或业务状态
+ */
 void _ui_slider_increment(lv_obj_t *target, int val, int anm)
 {
-	// slider 递增后发送 VALUE_CHANGED，方便同步文本或业务状态。
+	// slider 递增后发送 VALUE_CHANGED，方便同步文本或业务状态
 	int old = lv_slider_get_value(target);
 	lv_slider_set_value(target, old + val, anm);
 	lv_event_send(target, LV_EVENT_VALUE_CHANGED, 0);
 }
 
+/**
+ * @brief 设置键盘控件的输入目标
+ * @param keyboard 键盘控件对象
+ * @param textarea 要绑定的文本输入控件对象
+ * @note 将键盘输入绑定到指定的 textarea，使键盘输入能够正确发送到目标控件
+ * */
 void _ui_keyboard_set_target(lv_obj_t *keyboard, lv_obj_t *textarea)
 {
-	// 将键盘输入绑定到指定 textarea。
-	lv_keyboard_set_textarea(keyboard, textarea);
+	lv_keyboard_set_textarea(keyboard, textarea); // 将键盘输入绑定到指定 textarea
 }
 
+/**
+ * @brief 修改 LVGL 对象的 flag 状态
+ * @param target 目标 LVGL 对象
+ * @param flag 要修改的 flag 标识
+ * @param value 修改类型，支持切换、添加或清除
+ * @note 根据 value 指令对对象 flag 进行切换、添加或清除
+ * @note value 可取 _UI_MODIFY_FLAG_TOGGLE、_UI_MODIFY_FLAG_ADD 或其他值表示清除
+ * */
 void _ui_flag_modify(lv_obj_t *target, int32_t flag, int value)
 {
-	// 按 value 指令对 LVGL 对象 flag 进行切换、添加或清除。
 	if (value == _UI_MODIFY_FLAG_TOGGLE)
 	{
 		if (lv_obj_has_flag(target, flag))
@@ -136,9 +219,17 @@ void _ui_flag_modify(lv_obj_t *target, int32_t flag, int value)
 	else
 		lv_obj_clear_flag(target, flag);
 }
+
+/**
+ * @brief 修改 LVGL 对象的 state 状态
+ * @param target 目标 LVGL 对象
+ * @param state 要修改的 state 标识
+ * @param value 修改类型，支持切换、添加或清除
+ * @note 按 value 指令对 LVGL 对象 state 进行切换、添加或清除
+ * @note value 可取 _UI_MODIFY_STATE_TOGGLE、_UI_MODIFY_STATE_ADD 或其他值表示清除
+ * */
 void _ui_state_modify(lv_obj_t *target, int32_t state, int value)
 {
-	// 按 value 指令对 LVGL 对象 state 进行切换、添加或清除。
 	if (value == _UI_MODIFY_STATE_TOGGLE)
 	{
 		if (lv_obj_has_state(target, state))
@@ -152,11 +243,15 @@ void _ui_state_modify(lv_obj_t *target, int32_t state, int value)
 		lv_obj_clear_state(target, state);
 }
 
+/**
+ * @brief 移动 textarea 光标
+ * @param target 目标文本输入控件
+ * @param val 光标移动方向标识
+ * @note 根据方向 ID 移动光标，并确保 textarea 处于 focused 状态
+ * @note val 可取 UI_MOVE_CURSOR_UP、UI_MOVE_CURSOR_RIGHT、UI_MOVE_CURSOR_DOWN、UI_MOVE_CURSOR_LEFT
+ */
 void _ui_textarea_move_cursor(lv_obj_t *target, int val)
-
 {
-
-	// 根据方向 ID 移动光标，并确保 textarea 处于 focused 状态。
 	if (val == UI_MOVE_CURSOR_UP)
 		lv_textarea_cursor_up(target);
 	if (val == UI_MOVE_CURSOR_RIGHT)
@@ -168,103 +263,135 @@ void _ui_textarea_move_cursor(lv_obj_t *target, int val)
 	lv_obj_add_state(target, LV_STATE_FOCUSED);
 }
 
+/**
+ * @brief 页面卸载删除回调
+ * @param e LVGL 事件对象
+ * @note 从事件 user_data 中取出页面销毁回调，并调用对应的页面 destroy 函数
+ * */
 typedef void (*screen_destroy_cb_t)(void);
-
 void scr_unloaded_delete_cb(lv_event_t *e)
-
 {
-
-	// 从事件 user_data 中取出页面销毁回调。
-
 	screen_destroy_cb_t destroy_cb = lv_event_get_user_data(e);
 	if (destroy_cb)
 	{
-
-		destroy_cb(); // 调用具体页面的 destroy 函数。
+		destroy_cb(); // 调用具体页面 destroy 函数
 	}
 }
 
+/**
+ * @brief 设置 LVGL 对象透明度
+ * @param target 目标 LVGL 对象
+ * @param val 透明度值
+ * @note part/state 使用 0 表示默认选择器
+ * */
 void _ui_opacity_set(lv_obj_t *target, int val)
 {
-	// 设置对象整体透明度，part/state 使用 0 表示默认选择器。
 	lv_obj_set_style_opa(target, val, 0);
 }
 
+/**
+ * @brief 释放动画用户数据
+ * @param a LVGL 动画对象
+ * @note 动画结束后释放 SquareLine 为动画分配的用户数据
+ * */
 void _ui_anim_callback_free_user_data(lv_anim_t *a)
 {
-	// 动画结束后释放 SquareLine 为动画分配的用户数据。
 	lv_mem_free(a->user_data);
 	a->user_data = NULL;
 }
 
+/**
+ * @brief 设置动画 x 坐标
+ * @param a LVGL 动画对象
+ * @param v 坐标值
+ * @note 从动画用户数据中取出目标对象，并设置其 x 坐标
+ * */
 void _ui_anim_callback_set_x(lv_anim_t *a, int32_t v)
-
 {
-
-	// 动画写入 x 坐标。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	lv_obj_set_x(usr->target, v);
 }
 
+/**
+ * @brief 设置动画 y 坐标
+ * @param a LVGL 动画对象
+ * @param v 坐标值
+ * @note 从动画用户数据中取出目标对象，并设置其 y 坐标
+ * */
 void _ui_anim_callback_set_y(lv_anim_t *a, int32_t v)
-
 {
-
-	// 动画写入 y 坐标。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	lv_obj_set_y(usr->target, v);
 }
 
+/**
+ * @brief 设置动画宽度
+ * @param a LVGL 动画对象
+ * @param v 宽度值
+ * @note 从动画用户数据中取出目标对象，并设置其宽度
+ * */
 void _ui_anim_callback_set_width(lv_anim_t *a, int32_t v)
-
 {
-
-	// 动画写入对象宽度。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	lv_obj_set_width(usr->target, v);
 }
 
+/**
+ * @brief 设置动画高度
+ * @param a LVGL 动画对象
+ * @param v 高度值
+ * @note 从动画用户数据中取出目标对象，并设置其高度
+ * */
 void _ui_anim_callback_set_height(lv_anim_t *a, int32_t v)
-
 {
-
-	// 动画写入对象高度。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	lv_obj_set_height(usr->target, v);
 }
 
+/**
+ * @brief 设置动画透明度
+ * @param a LVGL 动画对象
+ * @param v 透明度值
+ * @note 从动画用户数据中取出目标对象，并设置其透明度
+ * */
 void _ui_anim_callback_set_opacity(lv_anim_t *a, int32_t v)
-
 {
-
-	// 动画写入对象透明度。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	lv_obj_set_style_opa(usr->target, v, 0);
 }
 
+/**
+ * @brief 设置动画图片缩放
+ * @param a LVGL 动画对象
+ * @param v 缩放值
+ * @note 从动画用户数据中取出目标对象，并设置其图片缩放
+ *  */
 void _ui_anim_callback_set_image_zoom(lv_anim_t *a, int32_t v)
-
 {
-
-	// 动画写入图片缩放值。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	lv_img_set_zoom(usr->target, v);
 }
 
+/**
+ * @brief 设置动画图片旋转
+ * @param a LVGL 动画对象
+ * @param v 旋转角度值
+ * @note 从动画用户数据中取出目标对象，并设置其图片旋转
+ *  */
 void _ui_anim_callback_set_image_angle(lv_anim_t *a, int32_t v)
-
 {
-
-	// 动画写入图片旋转角度。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	lv_img_set_angle(usr->target, v);
 }
 
+/**
+ * @brief 设置动画图片帧
+ * @param a LVGL 动画对象
+ * @param v 帧索引值
+ * @note 图片序列动画：先限制帧索引范围，再切换到对应图片资源
+ *  */
 void _ui_anim_callback_set_image_frame(lv_anim_t *a, int32_t v)
-
 {
-
-	// 图片序列动画：先限制帧索引范围，再切换到对应图片资源。
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	usr->val = v;
 
@@ -275,117 +402,171 @@ void _ui_anim_callback_set_image_frame(lv_anim_t *a, int32_t v)
 	lv_img_set_src(usr->target, usr->imgset[v]);
 }
 
+/**
+ * @brief 获取动画 x 坐标
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的 x 坐标
+ * @note 从动画用户数据中取出目标对象，并返回其 x 坐标
+ *  */
 int32_t _ui_anim_callback_get_x(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return lv_obj_get_x_aligned(usr->target);
 }
 
+/**
+ * @brief 获取动画 y 坐标
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的 y 坐标
+ * @note 从动画用户数据中取出目标对象，并返回其 y 坐标
+ *  */
 int32_t _ui_anim_callback_get_y(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return lv_obj_get_y_aligned(usr->target);
 }
 
+/**
+ * @brief 获取动画宽度
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的宽度
+ * @note 从动画用户数据中取出目标对象，并返回其宽度
+ *  */
 int32_t _ui_anim_callback_get_width(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return lv_obj_get_width(usr->target);
 }
 
+/**
+ * @brief 获取动画高度
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的高度
+ * @note 从动画用户数据中取出目标对象，并返回其高度
+ *  */
 int32_t _ui_anim_callback_get_height(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return lv_obj_get_height(usr->target);
 }
 
+/**
+ * @brief 获取动画透明度
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的透明度值
+ * @note 从动画用户数据中取出目标对象，并返回其透明度
+ *  */
 int32_t _ui_anim_callback_get_opacity(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return lv_obj_get_style_opa(usr->target, 0);
 }
 
+/**
+ * @brief 获取动画图片缩放
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的图片缩放值
+ * @note 从动画用户数据中取出目标对象，并返回其图片缩放
+ *  */
 int32_t _ui_anim_callback_get_image_zoom(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return lv_img_get_zoom(usr->target);
 }
 
+/**
+ * @brief 获取动画图片旋转
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的图片旋转角度值
+ * @note 从动画用户数据中取出目标对象，并返回其图片旋转
+ *  */
 int32_t _ui_anim_callback_get_image_angle(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return lv_img_get_angle(usr->target);
 }
 
+/**
+ * @brief 获取动画图片帧
+ * @param a LVGL 动画对象
+ * @return 当前动画目标对象的图片帧索引值
+ * @note 从动画用户数据中取出目标对象，并返回其图片帧索引
+ *  */
 int32_t _ui_anim_callback_get_image_frame(lv_anim_t *a)
-
 {
-
 	ui_anim_user_data_t *usr = (ui_anim_user_data_t *)a->user_data;
 	return usr->val;
 }
 
+/**
+ * @brief 设置 arc 文本值
+ * @param trg 目标 label 对象
+ * @param src 源 arc 对象
+ * @param prefix 文本前缀
+ * @param postfix 文本后缀
+ * @note 将 arc 当前值格式化为“前缀 + 数值 + 后缀”，并写入目标 label
+ *  */
 void _ui_arc_set_text_value(lv_obj_t *trg, lv_obj_t *src, const char *prefix, const char *postfix)
 {
-	// 将 arc 当前值格式化为“前缀 + 数值 + 后缀”，并写入目标 label。
 	char buf[_UI_TEMPORARY_STRING_BUFFER_SIZE];
-
 	lv_snprintf(buf, sizeof(buf), "%s%d%s", prefix, (int)lv_arc_get_value(src), postfix);
-
 	lv_label_set_text(trg, buf);
 }
 
+/**
+ * @brief 设置 slider 文本值
+ * @param trg 目标 label 对象
+ * @param src 源 slider 对象
+ * @param prefix 文本前缀
+ * @param postfix 文本后缀
+ * @note 将 slider 当前值格式化为“前缀 + 数值 + 后缀”，并写入目标 label
+ *  */
 void _ui_slider_set_text_value(lv_obj_t *trg, lv_obj_t *src, const char *prefix, const char *postfix)
 {
-	// 将 slider 当前值格式化为“前缀 + 数值 + 后缀”，并写入目标 label。
 	char buf[_UI_TEMPORARY_STRING_BUFFER_SIZE];
-
 	lv_snprintf(buf, sizeof(buf), "%s%d%s", prefix, (int)lv_slider_get_value(src), postfix);
-
 	lv_label_set_text(trg, buf);
 }
+
+/**
+ * @brief 设置 checkbox 文本值
+ * @param trg 目标 label 对象
+ * @param src 源 checkbox 对象
+ * @param txt_on 选中状态文本
+ * @param txt_off 未选中状态文本
+ * @note 根据源对象 checked 状态切换目标 label 文本
+ *  */
 void _ui_checked_set_text_value(lv_obj_t *trg, lv_obj_t *src, const char *txt_on, const char *txt_off)
 {
-	// 根据源对象 checked 状态切换目标 label 文本。
 	if (lv_obj_has_state(src, LV_STATE_CHECKED))
 		lv_label_set_text(trg, txt_on);
 	else
 		lv_label_set_text(trg, txt_off);
 }
 
+/**
+ * @brief spinbox 步进
+ * @param target 目标 spinbox 对象
+ * @param val 步进值，大于 0 时递增，否则递减
+ * @note 根据 val 调用 lv_spinbox_increment 或 lv_spinbox_decrement，并发送 VALUE_CHANGED 事件
+ *  */
 void _ui_spinbox_step(lv_obj_t *target, int val)
-
 {
-
-	// val 大于 0 时递增，否则递减；完成后发送 VALUE_CHANGED。
 	if (val > 0)
 		lv_spinbox_increment(target);
-
 	else
 		lv_spinbox_decrement(target);
 
 	lv_event_send(target, LV_EVENT_VALUE_CHANGED, 0);
 }
 
+/**
+ * @brief 切换 UI 主题
+ * @param val 主题索引值
+ * @note 仅在启用 UI_THEME_ACTIVE 时调用 ui_theme_set 切换主题
+ *  */
 void _ui_switch_theme(int val)
-
 {
-
-	// 只有启用 UI_THEME_ACTIVE 时才调用主题切换函数。
 #ifdef UI_THEME_ACTIVE
 	ui_theme_set(val);
 #endif

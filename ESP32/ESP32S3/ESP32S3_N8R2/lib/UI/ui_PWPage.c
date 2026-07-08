@@ -12,7 +12,7 @@
 
 #include "ui.h"
 
-// 密码页面对象句柄。
+// 密码页面对象句柄
 lv_obj_t *ui_PWPage = NULL;
 lv_obj_t *ui_PWContainer = NULL;
 lv_obj_t *ui_PWTest = NULL;
@@ -20,112 +20,122 @@ lv_obj_t *ui_PWSetText = NULL;
 lv_obj_t *ui_PWRightText = NULL;
 lv_obj_t *ui_PWErrorText = NULL;
 
-// 创建密码输入页面的提示文本、输入框以及验证结果提示。
+/**
+ * 创建密码输入页面的提示文本、输入框以及验证结果提示
+ */
 void ui_PWPage_screen_init(void)
 {
-	// 页面根对象。此页面可能需要输入焦点，因此根对象不清除可点击标志。
+	// page 页面
 	ui_PWPage = lv_obj_create(NULL);
-	lv_obj_clear_flag(ui_PWPage, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-									 LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
-	lv_obj_set_style_bg_color(ui_PWPage, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_bg_opa(ui_PWPage, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+	lv_obj_clear_flag(ui_PWPage, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_SCROLL_ELASTIC |
+									 LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN);
+	lv_obj_set_style_bg_color(ui_PWPage, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT); // 背景白色
+	lv_obj_set_style_bg_opa(ui_PWPage, 255, LV_PART_MAIN | LV_STATE_DEFAULT);					   // 背景不透明
 
-	// 中央容器承载所有密码相关控件。
+	// container 容器
 	ui_PWContainer = lv_obj_create(ui_PWPage);
-	lv_obj_remove_style_all(ui_PWContainer);
-	lv_obj_set_width(ui_PWContainer, 250);
-	lv_obj_set_height(ui_PWContainer, 200);
-	lv_obj_set_x(ui_PWContainer, 0);
-	lv_obj_set_y(ui_PWContainer, 20);
+	lv_obj_remove_style_all(ui_PWContainer); // 移除所有样式
+	lv_obj_set_width(ui_PWContainer, 250);	 // 宽度 px
+	lv_obj_set_height(ui_PWContainer, 200);	 // 高度 px
+	lv_obj_set_x(ui_PWContainer, 0);		 // X 坐标
+	lv_obj_set_y(ui_PWContainer, 20);		 // Y 坐标
 	lv_obj_set_align(ui_PWContainer, LV_ALIGN_TOP_MID);
-	lv_obj_clear_flag(ui_PWContainer, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
-										  LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-										  LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
+	lv_obj_clear_flag(ui_PWContainer, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
+										  LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE |
+										  LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
+										  LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN);
 
-	// 顶部提示文本，告知用户输入 6 位密码。
+	// test 提示文本
 	ui_PWTest = lv_textarea_create(ui_PWContainer);
-	lv_obj_set_width(ui_PWTest, 250);
-	lv_obj_set_height(ui_PWTest, LV_SIZE_CONTENT); /// 30
-	lv_obj_set_x(ui_PWTest, 0);
-	lv_obj_set_y(ui_PWTest, 20);
-	lv_obj_set_align(ui_PWTest, LV_ALIGN_TOP_MID);
-	lv_textarea_set_text(ui_PWTest, "请输入6位密码");
-	lv_textarea_set_placeholder_text(ui_PWTest, "Placeholder...");
-	lv_obj_clear_flag(ui_PWTest, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
-									 LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
-									 LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
-	lv_obj_set_style_text_color(ui_PWTest, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_opa(ui_PWTest, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_align(ui_PWTest, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_font(ui_PWTest, &ui_font_HeiFont24b4, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_width(ui_PWTest, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+	lv_obj_set_width(ui_PWTest, 250);							   // 宽度 px
+	lv_obj_set_height(ui_PWTest, LV_SIZE_CONTENT);				   // 高度 px
+	lv_obj_set_x(ui_PWTest, 0);									   // X 坐标
+	lv_obj_set_y(ui_PWTest, 20);								   // Y 坐标
+	lv_obj_set_align(ui_PWTest, LV_ALIGN_TOP_MID);				   // 顶部居中
+	lv_textarea_set_text(ui_PWTest, "请输入6位密码");			   // 文本内容
+	lv_textarea_set_placeholder_text(ui_PWTest, "Placeholder..."); // 占位符文本
+	lv_obj_clear_flag(ui_PWTest, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK |
+									 LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
+									 LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE |
+									 LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
+									 LV_OBJ_FLAG_SCROLL_CHAIN);
+	lv_obj_set_style_text_color(ui_PWTest, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT); // 文本黑色
+	lv_obj_set_style_text_opa(ui_PWTest, 255, LV_PART_MAIN | LV_STATE_DEFAULT);						 // 文本不透明
+	lv_obj_set_style_text_align(ui_PWTest, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);	 // 文本居中
+	lv_obj_set_style_text_font(ui_PWTest, &ui_font_HeiFont24b4, LV_PART_MAIN | LV_STATE_DEFAULT);	 // 文本字体
+	lv_obj_set_style_border_width(ui_PWTest, 0, LV_PART_MAIN | LV_STATE_DEFAULT);					 // 边框宽度 0
 
-	// 实际密码输入框：最大长度 6，单行输入，并开启密码掩码。
+	// Text 密码输入框
 	ui_PWSetText = lv_textarea_create(ui_PWContainer);
-	lv_obj_set_width(ui_PWSetText, 250);
-	lv_obj_set_height(ui_PWSetText, LV_SIZE_CONTENT); /// 30
-	lv_obj_set_x(ui_PWSetText, 0);
-	lv_obj_set_y(ui_PWSetText, 70);
-	lv_obj_set_align(ui_PWSetText, LV_ALIGN_TOP_MID);
-	lv_textarea_set_max_length(ui_PWSetText, 6);
-	lv_textarea_set_placeholder_text(ui_PWSetText, "Placeholder...");
-	lv_textarea_set_one_line(ui_PWSetText, true);
-	lv_textarea_set_password_mode(ui_PWSetText, true);
-	lv_obj_clear_flag(ui_PWSetText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
-										LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-										LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
-	lv_obj_set_style_text_color(ui_PWSetText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_opa(ui_PWSetText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_align(ui_PWSetText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_font(ui_PWSetText, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_color(ui_PWSetText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_opa(ui_PWSetText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_width(ui_PWSetText, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+	lv_obj_set_width(ui_PWSetText, 250);							  // 宽度 px
+	lv_obj_set_height(ui_PWSetText, LV_SIZE_CONTENT);				  // 高度 px
+	lv_obj_set_x(ui_PWSetText, 0);									  // X 坐标
+	lv_obj_set_y(ui_PWSetText, 70);									  // Y 坐标
+	lv_obj_set_align(ui_PWSetText, LV_ALIGN_TOP_MID);				  // 顶部居中
+	lv_textarea_set_max_length(ui_PWSetText, 6);					  // 最大长度 6
+	lv_textarea_set_placeholder_text(ui_PWSetText, "Placeholder..."); // 占位符文本
+	lv_textarea_set_one_line(ui_PWSetText, true);					  // 单行输入
+	lv_textarea_set_password_mode(ui_PWSetText, true);				  // 密码模式
+	lv_obj_clear_flag(ui_PWSetText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
+										LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE |
+										LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
+										LV_OBJ_FLAG_SCROLL_CHAIN);
+	lv_obj_set_style_text_color(ui_PWSetText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);	  // 文本黑色
+	lv_obj_set_style_text_opa(ui_PWSetText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);						  // 文本不透明
+	lv_obj_set_style_text_align(ui_PWSetText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);	  // 文本居中
+	lv_obj_set_style_text_font(ui_PWSetText, &lv_font_montserrat_20, LV_PART_MAIN | LV_STATE_DEFAULT);	  // 文本字体
+	lv_obj_set_style_border_color(ui_PWSetText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT); // 边框灰色
+	lv_obj_set_style_border_opa(ui_PWSetText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);					  // 边框不透明
+	lv_obj_set_style_border_width(ui_PWSetText, 2, LV_PART_MAIN | LV_STATE_DEFAULT);					  // 边框宽度 2
 
-	// 密码正确提示，默认隐藏，业务验证成功后显示。
+	// Text 密码正确提示
 	ui_PWRightText = lv_textarea_create(ui_PWContainer);
-	lv_obj_set_width(ui_PWRightText, 150);
-	lv_obj_set_height(ui_PWRightText, LV_SIZE_CONTENT); /// 20
-	lv_obj_set_x(ui_PWRightText, 0);
-	lv_obj_set_y(ui_PWRightText, 130);
-	lv_obj_set_align(ui_PWRightText, LV_ALIGN_TOP_MID);
-	lv_textarea_set_text(ui_PWRightText, "密码正确!");
-	lv_textarea_set_placeholder_text(ui_PWRightText, "Placeholder...");
-	lv_obj_add_flag(ui_PWRightText, LV_OBJ_FLAG_HIDDEN); /// Flags
-	lv_obj_clear_flag(ui_PWRightText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
-										  LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-										  LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
-	lv_obj_set_style_text_color(ui_PWRightText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_opa(ui_PWRightText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_align(ui_PWRightText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_font(ui_PWRightText, &ui_font_HeiFont20b4, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_color(ui_PWRightText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_opa(ui_PWRightText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_width(ui_PWRightText, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
+	lv_obj_set_width(ui_PWRightText, 150);								// 宽度 px
+	lv_obj_set_height(ui_PWRightText, LV_SIZE_CONTENT);					// 高度自适应
+	lv_obj_set_x(ui_PWRightText, 0);									// X 坐标
+	lv_obj_set_y(ui_PWRightText, 130);									// Y 坐标
+	lv_obj_set_align(ui_PWRightText, LV_ALIGN_TOP_MID);					// 顶部居中
+	lv_textarea_set_text(ui_PWRightText, "密码正确!");					// 文本内容
+	lv_textarea_set_placeholder_text(ui_PWRightText, "Placeholder..."); // 占位符文本
+	lv_obj_add_flag(ui_PWRightText, LV_OBJ_FLAG_HIDDEN);				// 隐藏
+	lv_obj_clear_flag(ui_PWRightText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
+										  LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE |
+										  LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
+										  LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN);
+	lv_obj_set_style_text_color(ui_PWRightText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);	// 文本黑色
+	lv_obj_set_style_text_opa(ui_PWRightText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);						// 文本不透明
+	lv_obj_set_style_text_align(ui_PWRightText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);		// 文本居中
+	lv_obj_set_style_text_font(ui_PWRightText, &ui_font_HeiFont20b4, LV_PART_MAIN | LV_STATE_DEFAULT);		// 文本字体
+	lv_obj_set_style_border_color(ui_PWRightText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT); // 边框灰色
+	lv_obj_set_style_border_opa(ui_PWRightText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);						// 边框不透明
+	lv_obj_set_style_border_width(ui_PWRightText, 2, LV_PART_MAIN | LV_STATE_DEFAULT);						// 边框宽度 2
 
-	// 密码错误提示，默认隐藏，业务验证失败后显示。
+	// Text 密码错误提示
 	ui_PWErrorText = lv_textarea_create(ui_PWContainer);
-	lv_obj_set_width(ui_PWErrorText, 150);
-	lv_obj_set_height(ui_PWErrorText, LV_SIZE_CONTENT); /// 20
-	lv_obj_set_x(ui_PWErrorText, 0);
-	lv_obj_set_y(ui_PWErrorText, 130);
-	lv_obj_set_align(ui_PWErrorText, LV_ALIGN_TOP_MID);
-	lv_textarea_set_text(ui_PWErrorText, "密码错误\n请联系管理员");
-	lv_textarea_set_placeholder_text(ui_PWErrorText, "Placeholder...");
-	lv_obj_add_flag(ui_PWErrorText, LV_OBJ_FLAG_HIDDEN); /// Flags
-	lv_obj_clear_flag(ui_PWErrorText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
-										  LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-										  LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
-	lv_obj_set_style_text_color(ui_PWErrorText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_opa(ui_PWErrorText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_align(ui_PWErrorText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_text_font(ui_PWErrorText, &ui_font_HeiFont20b4, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_color(ui_PWErrorText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_opa(ui_PWErrorText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-	lv_obj_set_style_border_width(ui_PWErrorText, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+	lv_obj_set_width(ui_PWErrorText, 150);								// 宽度 px
+	lv_obj_set_height(ui_PWErrorText, LV_SIZE_CONTENT);					// 高度自适应
+	lv_obj_set_x(ui_PWErrorText, 0);									// X 坐标
+	lv_obj_set_y(ui_PWErrorText, 130);									// Y 坐标
+	lv_obj_set_align(ui_PWErrorText, LV_ALIGN_TOP_MID);					// 顶部居中
+	lv_textarea_set_text(ui_PWErrorText, "密码错误\n请联系管理员");		// 文本内容
+	lv_textarea_set_placeholder_text(ui_PWErrorText, "Placeholder..."); // 占位符文本
+	lv_obj_add_flag(ui_PWErrorText, LV_OBJ_FLAG_HIDDEN);				// 隐藏
+	lv_obj_clear_flag(ui_PWErrorText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
+										  LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE |
+										  LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
+										  LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN);
+	lv_obj_set_style_text_color(ui_PWErrorText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);	// 文本黑色
+	lv_obj_set_style_text_opa(ui_PWErrorText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);						// 文本不透明
+	lv_obj_set_style_text_align(ui_PWErrorText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);		// 文本居中
+	lv_obj_set_style_text_font(ui_PWErrorText, &ui_font_HeiFont20b4, LV_PART_MAIN | LV_STATE_DEFAULT);		// 文本字体
+	lv_obj_set_style_border_color(ui_PWErrorText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT); // 边框灰色
+	lv_obj_set_style_border_opa(ui_PWErrorText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);						// 边框不透明
+	lv_obj_set_style_border_width(ui_PWErrorText, 3, LV_PART_MAIN | LV_STATE_DEFAULT);						// 边框宽度 3
 }
 
-// 删除密码页面并清空对象句柄。
+/**
+ * 删除密码页面并清空对象句柄
+ */
 void ui_PWPage_screen_destroy(void)
 {
 	if (ui_PWPage)

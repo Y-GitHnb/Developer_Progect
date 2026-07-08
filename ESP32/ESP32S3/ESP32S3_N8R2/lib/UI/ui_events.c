@@ -12,8 +12,9 @@
 #include "ui.h"
 
 /**
- * 根据 roller 选中项序号跳转到对应页面
+ * @brief 根据 roller 选中项序号跳转到对应页面
  * @param selected_index roller 选中项序号
+ * @note 根据 roller 当前选中项序号，调用对应页面切换函数实现页面跳转
  */
 static void event_roller_jump_page(uint16_t selected_index)
 {
@@ -45,8 +46,9 @@ static void event_roller_jump_page(uint16_t selected_index)
 }
 
 /**
- * 模式参数变化事件：由红外/蓝牙参数 roller 选中项变化触发
+ * @brief 模式参数变化事件
  * @param e 事件对象
+ * @note 由红外/蓝牙参数 roller 选中项变化触发，根据 roller 当前选中项跳转到对应页面
  */
 void ModeValueEvent(lv_event_t *e)
 {
@@ -64,7 +66,10 @@ void ModeValueEvent(lv_event_t *e)
 	event_roller_jump_page(selected_index);			 // 根据选中项跳转到对应页面
 }
 
-// 口径写入事件
+/**
+ * 口径写入事件
+ * @param e 事件对象
+ */
 void WriteKJEvent(lv_event_t *e)
 {
 	LV_UNUSED(e); // roller 点击事件  占位

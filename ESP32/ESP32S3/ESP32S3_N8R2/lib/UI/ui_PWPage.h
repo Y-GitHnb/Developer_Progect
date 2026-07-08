@@ -17,22 +17,17 @@ extern "C"
 #endif
 
 	// SCREEN: ui_PWPage
-	// Screen lifecycle declarations.
-	void ui_PWPage_screen_init(void);
-	// Screen lifecycle declarations.
-	void ui_PWPage_screen_destroy(void);
-	// Screen object declarations.
+
 	extern lv_obj_t *ui_PWPage;
-	// Screen object declarations.
 	extern lv_obj_t *ui_PWContainer;
-	// Screen object declarations.
 	extern lv_obj_t *ui_PWTest;
-	// Screen object declarations.
 	extern lv_obj_t *ui_PWSetText;
-	// Screen object declarations.
 	extern lv_obj_t *ui_PWRightText;
-	// Screen object declarations.
 	extern lv_obj_t *ui_PWErrorText;
+
+	void ui_PWPage_screen_init(void);
+	void ui_PWPage_screen_destroy(void);
+
 	// CUSTOM VARIABLES
 
 #ifdef __cplusplus

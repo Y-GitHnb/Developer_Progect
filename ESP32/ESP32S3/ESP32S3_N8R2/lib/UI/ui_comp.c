@@ -27,10 +27,10 @@ typedef struct
 } ui_comp_get_child_t;
 
 /**
- * 根据索引从生成组件中取回一个子对象
+ * @brief 根据索引从生成组件中取回一个子对象
  * @param comp 组件对象
  * @param child_idx 子对象索引
- * @return 子对象指针
+ * @return 子对象指针，如果索引无效则返回 NULL
  */
 lv_obj_t *ui_comp_get_child(lv_obj_t *comp, uint32_t child_idx)
 {
@@ -45,6 +45,7 @@ lv_obj_t *ui_comp_get_child(lv_obj_t *comp, uint32_t child_idx)
 /**
  * 组件子对象查询事件回调函数
  * @param e 事件对象
+ * @note 组件收到 LV_EVENT_GET_COMP_CHILD 事件后，通过该回调把指定索引的子对象写回查询参数 info->child
  */
 void get_component_child_event_cb(lv_event_t *e)
 {
@@ -56,6 +57,7 @@ void get_component_child_event_cb(lv_event_t *e)
 /**
  * 组件子对象删除事件回调函数
  * @param e 事件对象
+ * @note 组件删除时释放 children 数组，避免内存泄漏
  */
 void del_component_child_event_cb(lv_event_t *e)
 {

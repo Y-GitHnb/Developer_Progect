@@ -12,13 +12,14 @@
 
 #include "ui.h"
 
-// 时间设置页面对象句柄。
+// 时间设置页面对象句柄
 lv_obj_t *ui_SJPage = NULL;
 lv_obj_t *ui_SJText = NULL;
 lv_obj_t *ui_KJContainer1 = NULL;
 lv_obj_t *ui_SJReadText = NULL;
 lv_obj_t *ui_SJWriteText = NULL;
-// “读取时间”入口点击事件；当前目标页面是 ui_KJRead。
+
+// 读取时间 点击事件
 void ui_event_SJReadText(lv_event_t *e)
 {
 	lv_event_code_t event_code = lv_event_get_code(e);
@@ -29,7 +30,7 @@ void ui_event_SJReadText(lv_event_t *e)
 	}
 }
 
-// “写入时间”入口点击事件；当前目标页面是 ui_KJWrite。
+// 写入时间 点击事件
 void ui_event_SJWriteText(lv_event_t *e)
 {
 	lv_event_code_t event_code = lv_event_get_code(e);
@@ -40,35 +41,35 @@ void ui_event_SJWriteText(lv_event_t *e)
 	}
 }
 
-// 创建时间设置页面的标题和两个操作入口。
+// 创建时间设置页面的标题和两个操作入口
 void ui_SJPage_screen_init(void)
 {
-	// 根页面禁用滚动，使用固定坐标布局。
 	ui_SJPage = lv_obj_create(NULL);
-	lv_obj_clear_flag(ui_SJPage, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
-									 LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
+	lv_obj_clear_flag(ui_SJPage, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_SCROLLABLE |
+									 LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
+									 LV_OBJ_FLAG_SCROLL_CHAIN);
 	lv_obj_set_style_bg_color(ui_SJPage, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_bg_opa(ui_SJPage, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-	// 页面标题文本。
 	ui_SJText = lv_textarea_create(ui_SJPage);
 	lv_obj_set_width(ui_SJText, 250);
-	lv_obj_set_height(ui_SJText, LV_SIZE_CONTENT); /// 20
+	lv_obj_set_height(ui_SJText, LV_SIZE_CONTENT);
 	lv_obj_set_x(ui_SJText, 0);
 	lv_obj_set_y(ui_SJText, 10);
 	lv_obj_set_align(ui_SJText, LV_ALIGN_TOP_MID);
 	lv_textarea_set_text(ui_SJText, "时间");
 	lv_textarea_set_placeholder_text(ui_SJText, "Placeholder...");
-	lv_obj_clear_flag(ui_SJText, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
-									 LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
-									 LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
+	lv_obj_clear_flag(ui_SJText, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK |
+									 LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
+									 LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE |
+									 LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
+									 LV_OBJ_FLAG_SCROLL_CHAIN);
 	lv_obj_set_style_text_color(ui_SJText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_text_opa(ui_SJText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_text_align(ui_SJText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_text_font(ui_SJText, &ui_font_HeiFont24b4, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(ui_SJText, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-	// 操作入口容器，命名沿用了 KJContainer1，但实际属于时间页面。
 	ui_KJContainer1 = lv_obj_create(ui_SJPage);
 	lv_obj_remove_style_all(ui_KJContainer1);
 	lv_obj_set_width(ui_KJContainer1, 250);
@@ -76,18 +77,18 @@ void ui_SJPage_screen_init(void)
 	lv_obj_set_x(ui_KJContainer1, 0);
 	lv_obj_set_y(ui_KJContainer1, 60);
 	lv_obj_set_align(ui_KJContainer1, LV_ALIGN_TOP_MID);
-	lv_obj_clear_flag(ui_KJContainer1, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); /// Flags
+	lv_obj_clear_flag(ui_KJContainer1, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
 
-	// 读取时间入口。
 	ui_SJReadText = lv_textarea_create(ui_KJContainer1);
 	lv_obj_set_width(ui_SJReadText, 200);
-	lv_obj_set_height(ui_SJReadText, LV_SIZE_CONTENT); /// 20
+	lv_obj_set_height(ui_SJReadText, LV_SIZE_CONTENT);
 	lv_obj_set_align(ui_SJReadText, LV_ALIGN_TOP_MID);
 	lv_textarea_set_text(ui_SJReadText, "读时间");
 	lv_textarea_set_placeholder_text(ui_SJReadText, "Placeholder...");
-	lv_obj_clear_flag(ui_SJReadText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
-										 LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-										 LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
+	lv_obj_clear_flag(ui_SJReadText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
+										 LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE |
+										 LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
+										 LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN);
 	lv_obj_set_style_text_color(ui_SJReadText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_text_opa(ui_SJReadText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_text_align(ui_SJReadText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -96,18 +97,18 @@ void ui_SJPage_screen_init(void)
 	lv_obj_set_style_border_opa(ui_SJReadText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(ui_SJReadText, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-	// 写入时间入口。
 	ui_SJWriteText = lv_textarea_create(ui_KJContainer1);
 	lv_obj_set_width(ui_SJWriteText, 200);
-	lv_obj_set_height(ui_SJWriteText, LV_SIZE_CONTENT); /// 20
+	lv_obj_set_height(ui_SJWriteText, LV_SIZE_CONTENT);
 	lv_obj_set_x(ui_SJWriteText, 0);
 	lv_obj_set_y(ui_SJWriteText, 60);
 	lv_obj_set_align(ui_SJWriteText, LV_ALIGN_TOP_MID);
 	lv_textarea_set_text(ui_SJWriteText, "写时间");
 	lv_textarea_set_placeholder_text(ui_SJWriteText, "Placeholder...");
-	lv_obj_clear_flag(ui_SJWriteText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE | LV_OBJ_FLAG_GESTURE_BUBBLE |
-										  LV_OBJ_FLAG_SNAPPABLE | LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC | LV_OBJ_FLAG_SCROLL_MOMENTUM |
-										  LV_OBJ_FLAG_SCROLL_CHAIN); /// Flags
+	lv_obj_clear_flag(ui_SJWriteText, LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_CLICK_FOCUSABLE |
+										  LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SNAPPABLE |
+										  LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_SCROLL_ELASTIC |
+										  LV_OBJ_FLAG_SCROLL_MOMENTUM | LV_OBJ_FLAG_SCROLL_CHAIN);
 	lv_obj_set_style_text_color(ui_SJWriteText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_text_opa(ui_SJWriteText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_text_align(ui_SJWriteText, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -116,12 +117,11 @@ void ui_SJPage_screen_init(void)
 	lv_obj_set_style_border_opa(ui_SJWriteText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(ui_SJWriteText, 2, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-	// 绑定读取/写入入口点击事件。
 	lv_obj_add_event_cb(ui_SJReadText, ui_event_SJReadText, LV_EVENT_ALL, NULL);
 	lv_obj_add_event_cb(ui_SJWriteText, ui_event_SJWriteText, LV_EVENT_ALL, NULL);
 }
 
-// 删除时间页面并清空句柄。
+// 删除时间页面并清空句柄
 void ui_SJPage_screen_destroy(void)
 {
 	if (ui_SJPage)
