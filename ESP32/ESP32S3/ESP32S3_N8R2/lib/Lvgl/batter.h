@@ -14,12 +14,8 @@
 
 #define BATTER_UPDATE_PERIOD_MS 1000 * 60 // 电量更新周期 (单位: ms)
 
-float ui_batter_read_voltage(void);
-void ui_batter_init(void);
-void ui_batter_set_batter(uint8_t percent);
-
+void ui_batter_update(void);
 void ui_batter_task(void);
-
 uint8_t ui_batter_get_percent(void);
 
-#endif
+#endif // _BATTER_H

@@ -1,18 +1,19 @@
 #include "user_pin.h"
 #include "user_sensor.h"
-#include "button.h"
-#include "batter.h"
 
-#include <ui.h>
+#include "ui.h"
+#include "batter.h"
+#include "button.h"
+#include "ui_task.h"
 
 void setup(void)
 {
-	user_pinInit();	   // 引脚
-	user_sensorInit(); // 外设
+	user_pinInit();
+	user_sensorInit();
 
-	ui_init();		  // 页面
-	ui_button_init(); // 按键
-	ui_batter_init(); // 电池
+	ui_init();
+	ui_batter_update();
+	ui_button_init();
 }
 
 void loop()
@@ -20,5 +21,5 @@ void loop()
 	ui_button_task();
 	ui_batter_task();
 
-	ui_task();
+	ui_update_task();
 }

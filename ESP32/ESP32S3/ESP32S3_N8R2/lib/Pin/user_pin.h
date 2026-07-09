@@ -2,7 +2,6 @@
 #define __USER_PIN_H
 
 #include <Arduino.h>
-
 #include <FastLED.h>
 
 // ---------- LED ---------- */

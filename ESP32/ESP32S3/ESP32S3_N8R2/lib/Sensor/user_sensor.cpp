@@ -1,5 +1,6 @@
-#include "user_pin.h"
 #include "user_sensor.h"
+
+#include "../Pin/user_pin.h"
 
 TFT_eSPI tft = TFT_eSPI(TFT_HEIGHT, TFT_WIDTH);
 

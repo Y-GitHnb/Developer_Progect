@@ -8,6 +8,28 @@ static uint8_t g_batter_percent = 0;	// 当前电量百分比
 static unsigned long g_last_update = 0; // 上次电池电量时间戳
 
 /**
+ * @brief 读取电池电压
+ *
+ * 计算平均值 根据分压比得到实际电池电压
+ * @return 电池电压值 (单位: V)
+ */
+static float ui_batter_read_voltage(void)
+{
+	uint32_t m_adc_sum = 0;
+
+	for (uint8_t i = 0; i < BATTER_SAMPLE_COUNT; i++)
+	{
+		m_adc_sum += analogRead(ADC_BATTER);
+		delay(1);
+	}
+
+	float m_adc_avg = (float)m_adc_sum / BATTER_SAMPLE_COUNT;						   // ADC 平均值
+	float m_adc_voltage = (m_adc_avg / BATTER_ADC_MAX_VALUE) * BATTER_ADC_REF_VOLTAGE; // ADC 电压值
+
+	return m_adc_voltage * BATTER_DIVIDER_RATIO; // 实际电池电压
+}
+
+/**
  * @brief 将电池电压转换为电量百分比
  * @param voltage 电池电压值 (单位: V)
  * @return 电量百分比 (0~100)
@@ -25,40 +47,6 @@ static uint8_t ui_batter_voltage_to_percent(float voltage)
 }
 
 /**
- * @brief 读取电池电压
- *
- * 计算平均值 根据分压比得到实际电池电压
- * @return 电池电压值 (单位: V)
- */
-float ui_batter_read_voltage(void)
-{
-	uint32_t m_adc_sum = 0;
-
-	for (uint8_t i = 0; i < BATTER_SAMPLE_COUNT; i++)
-	{
-		m_adc_sum += analogRead(ADC_BATTER);
-		delay(1);
-	}
-
-	float m_adc_avg = (float)m_adc_sum / BATTER_SAMPLE_COUNT;						   // ADC 平均值
-	float m_adc_voltage = (m_adc_avg / BATTER_ADC_MAX_VALUE) * BATTER_ADC_REF_VOLTAGE; // ADC 电压值
-
-	return m_adc_voltage * BATTER_DIVIDER_RATIO; // 实际电池电压
-}
-
-/**
- * @brief 初始化电池测量模块
- *
- * 读取当前电池电压并计算电量百分比，然后更新 UI 显示
- */
-void ui_batter_init(void)
-{
-	g_batter_value = ui_batter_read_voltage();
-	g_batter_percent = ui_batter_voltage_to_percent(g_batter_value);
-	ui_batter_set_batter(g_batter_percent);
-}
-
-/**
  * @brief 电量显示
  * @param percent 电量百分比 (0~100)
  *
@@ -67,7 +55,7 @@ void ui_batter_init(void)
  * - 21~50% 黄色
  * - 51~100% 蓝色
  */
-void ui_batter_set_batter(uint8_t percent)
+static void ui_batter_set_batter(uint8_t percent)
 {
 	if (ui_ModeBar == NULL)
 		return;
@@ -85,6 +73,20 @@ void ui_batter_set_batter(uint8_t percent)
 		lv_obj_set_style_bg_color(ui_ModeBar, lv_color_hex(0x00AAFF), LV_PART_INDICATOR | LV_STATE_DEFAULT); // 蓝色
 }
 
+/* ---------------------------------- 接口 begin ----------------------------------------------- */
+
+/**
+ * @brief 更新电池状态
+ *
+ * 读取当前电池电压并计算电量百分比，然后更新 UI 显示
+ */
+void ui_batter_update(void)
+{
+	g_batter_value = ui_batter_read_voltage();
+	g_batter_percent = ui_batter_voltage_to_percent(g_batter_value);
+	ui_batter_set_batter(g_batter_percent);
+}
+
 /**
  * @brief 电池测量任务
  *
@@ -96,12 +98,9 @@ void ui_batter_task(void)
 
 	if (now - g_last_update < BATTER_UPDATE_PERIOD_MS)
 		return;
-
 	g_last_update = now;
-	g_batter_value = ui_batter_read_voltage();
-	g_batter_percent = ui_batter_voltage_to_percent(g_batter_value);
 
-	ui_batter_set_batter(g_batter_percent);
+	ui_batter_update();
 }
 
 /**
@@ -112,3 +111,5 @@ uint8_t ui_batter_get_percent(void)
 {
 	return g_batter_percent;
 }
+
+/* ---------------------------------- 接口 end ----------------------------------------------- */

@@ -17,6 +17,12 @@ static lv_obj_t *g_last_active_screen = NULL;				  // 上一个 LVGL 对象
 static lv_obj_t *g_screen_history[UI_BUTTON_MAX_ITEMS] = {0}; // 历史 LVGL 对象记录
 static lv_obj_t *g_pending_back_target = NULL;				  // 返回的目标页面（切页中）
 
+static void ui_button_set_screen_menu(const ui_button_item_t *items, uint8_t count);
+static void ui_button_clear_bind(void);
+
+/* ---------------------------------- 控件 begin ----------------------------------------------- */
+
+static lv_obj_t *ui_button_get_now_roller(void);
 /**
  * @brief 获取当前页面滚轮控件
  * @return 当前页面的滚轮控件对象指针，没有返回 NULL
@@ -37,49 +43,9 @@ static lv_obj_t *ui_button_get_now_roller(void)
 	return NULL;
 }
 
-/**
- * @brief 滚轮控件按键事件
- * @param matrix_key 按键值
- * @return 是否处理了该按键事件
- *
- * 根据传入的矩阵按键值，判断是否为上下或确认键
- * 如果是上下键，则更新滚轮控件的选中项
- * 如果是确认键，则触发滚轮控件的值改变事件
- */
-static bool ui_button_roller_key(uint8_t matrix_key)
-{
-	lv_obj_t *roller = ui_button_get_now_roller(); // 获取当前页面滚轮控件
-	if (roller == NULL)
-		return false;
+/* ---------------------------------- 控件 end ----------------------------------------------- */
 
-	uint16_t m_option_count = lv_roller_get_option_cnt(roller); // 获取滚轮控件选项数
-	if (m_option_count == 0)
-		return true;
-
-	uint16_t m_selected = lv_roller_get_selected(roller); // 获取滚轮控件当前选中项
-
-	if (matrix_key == KEY_UP) // 上键切换选项
-	{
-		m_selected = (m_selected == 0) ? (m_option_count - 1) : (m_selected - 1);
-		lv_roller_set_selected(roller, m_selected, LV_ANIM_ON); // 更新滚轮控件选中项
-		return true;
-	}
-
-	if (matrix_key == KEY_DOWN) // 下键切换选项
-	{
-		m_selected = (m_selected + 1) % m_option_count;
-		lv_roller_set_selected(roller, m_selected, LV_ANIM_ON);
-		return true;
-	}
-
-	if (matrix_key == KEY_ENT)
-	{
-		lv_event_send(roller, LV_EVENT_VALUE_CHANGED, NULL); // 滚轮值改变事件
-		return true;
-	}
-
-	return false;
-}
+/* ---------------------------------- 页面 begin ----------------------------------------------- */
 
 // 进入红外页面
 static void ui_button_open_infrared(void)
@@ -104,7 +70,7 @@ static void ui_button_open_bluetooth(void)
 /**
  * @brief 绑定 模式页
  */
-void ui_button_bind_modepage_menu(void)
+static void ui_button_bind_modepage_menu(void)
 {
 	// 初始两个菜单文本回调
 	ui_button_item_t mode_items[] = {
@@ -118,7 +84,7 @@ void ui_button_bind_modepage_menu(void)
 /**
  * @brief 绑定 口径页
  */
-void ui_button_bind_kjpage_menu(void)
+static void ui_button_bind_kjpage_menu(void)
 {
 	ui_button_item_t kjpage_items[] = {
 		{ui_KJReadText, NULL},
@@ -153,6 +119,26 @@ static void ui_button_sync_screen_state(void)
 
 	if (g_bound_screen && (m_now_screen_state != g_bound_screen))
 		ui_button_clear_bind();
+}
+
+/* ---------------------------------- 页面 end ----------------------------------------------- */
+
+/* ---------------------------------- 通用 begin ----------------------------------------------- */
+
+/**
+ * @brief 清 绑定菜单 标志位
+ */
+static void ui_button_clear_bind(void)
+{
+	for (uint8_t i = 0; i < UI_BUTTON_MAX_ITEMS; i++)
+	{
+		g_menu_items[i].target = NULL;
+		g_menu_items[i].action = NULL;
+	}
+
+	g_menu_count = 0;
+	g_selected_index = 0;
+	g_bound_screen = NULL;
 }
 
 /**
@@ -223,37 +209,6 @@ static void ui_button_change_screen_history(void)
 	g_last_active_screen = current_screen;
 }
 
-/* ----------------------- 按键初始化 ----------------------- */
-
-/**
- * @brief 初始化按键处理
- *
- * 会清空之前的菜单绑定状态
- * 根据当前页面尝试自动绑定对应的菜单项
- * 使按键输入能够正确控制当前页面的菜单选择
- */
-void ui_button_init(void)
-{
-	ui_button_clear_bind();
-	ui_button_sync_screen_state();
-}
-
-/**
- * @brief 清 绑定菜单 标志位
- */
-void ui_button_clear_bind(void)
-{
-	for (uint8_t i = 0; i < UI_BUTTON_MAX_ITEMS; i++)
-	{
-		g_menu_items[i].target = NULL;
-		g_menu_items[i].action = NULL;
-	}
-
-	g_menu_count = 0;
-	g_selected_index = 0;
-	g_bound_screen = NULL;
-}
-
 /**
  * @brief 设置当前页面的菜单
  * @param items 菜单项数组
@@ -261,7 +216,7 @@ void ui_button_clear_bind(void)
  *
  * 将传入的菜单项注册到按键处理系统中，使按键输入能够在当前页面正确切换和确认菜单项
  */
-void ui_button_set_screen_menu(const ui_button_item_t *items, uint8_t count)
+static void ui_button_set_screen_menu(const ui_button_item_t *items, uint8_t count)
 {
 	g_menu_count = (count > UI_BUTTON_MAX_ITEMS) ? UI_BUTTON_MAX_ITEMS : count;
 
@@ -282,7 +237,122 @@ void ui_button_set_screen_menu(const ui_button_item_t *items, uint8_t count)
 	ui_button_change_key_style(); // 应用当前选中项样式
 }
 
-/* ----------------------- 按键轮询 ----------------------- */
+/**
+ * @brief 选择菜单项
+ * @param flag 是否向下选择菜单项，true 表示选择下一个，false 表示选择上一个
+ */
+static void ui_button_select_menu(bool flag)
+{
+	if (g_menu_count == 0)
+		return;
+
+	if (flag)
+		g_selected_index = (g_selected_index + 1) % g_menu_count;
+	else
+		// 0 跳转最后一项
+		g_selected_index = (g_selected_index == 0) ? g_menu_count - 1 : g_selected_index - 1;
+
+	ui_button_change_key_style(); // 更改样式
+}
+
+/**
+ * @brief 返回上一个页面
+ *
+ * 从页面历史记录中获取上一个页面并切换回去
+ */
+static void ui_button_back_page(void)
+{
+	if (g_screen_history_count == 0)
+		return;
+
+	lv_obj_t *target_screen = g_screen_history[--g_screen_history_count]; // 获取上一个页面对象
+	if (target_screen == NULL)
+		return;
+
+	g_pending_back_target = target_screen;
+	lv_scr_load_anim(target_screen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 100, false); // 切换到上一个页面
+}
+
+/**
+ * @brief 跳转到下一个页面
+ */
+static void ui_button_next_page(void)
+{
+	if (g_menu_count == 0)
+		return;
+
+	ui_button_item_t *selected = &g_menu_items[g_selected_index]; // 获取当前选中的菜单
+
+	if (selected->action) // 优先执行自定义动作
+	{
+		selected->action();
+		return;
+	}
+
+	if (selected->target) // 没有自定义动作 模拟一次 LVGL 点击事件
+		lv_event_send(selected->target, LV_EVENT_CLICKED, NULL);
+}
+
+/**
+ * @brief 滚轮控件按键事件
+ * @param matrix_key 按键值
+ * @return 是否处理了该按键事件
+ *
+ * 根据传入的矩阵按键值，判断是否为上下或确认键
+ * 如果是上下键，则更新滚轮控件的选中项
+ * 如果是确认键，则触发滚轮控件的值改变事件
+ */
+static bool ui_button_roller_key(uint8_t matrix_key)
+{
+	lv_obj_t *roller = ui_button_get_now_roller(); // 获取当前页面滚轮控件
+	if (roller == NULL)
+		return false;
+
+	uint16_t m_option_count = lv_roller_get_option_cnt(roller); // 获取滚轮控件选项数
+	if (m_option_count == 0)
+		return true;
+
+	uint16_t m_selected = lv_roller_get_selected(roller); // 获取滚轮控件当前选中项
+
+	if (matrix_key == KEY_UP) // 上键切换选项
+	{
+		m_selected = (m_selected == 0) ? (m_option_count - 1) : (m_selected - 1);
+		lv_roller_set_selected(roller, m_selected, LV_ANIM_ON); // 更新滚轮控件选中项
+		return true;
+	}
+
+	if (matrix_key == KEY_DOWN) // 下键切换选项
+	{
+		m_selected = (m_selected + 1) % m_option_count;
+		lv_roller_set_selected(roller, m_selected, LV_ANIM_ON);
+		return true;
+	}
+
+	if (matrix_key == KEY_ENT)
+	{
+		lv_event_send(roller, LV_EVENT_VALUE_CHANGED, NULL); // 滚轮值改变事件
+		return true;
+	}
+
+	return false;
+}
+
+/* ---------------------------------- 通用 end ----------------------------------------------- */
+
+/* ---------------------------------- 接口 begin ----------------------------------------------- */
+
+/**
+ * @brief 初始化按键处理
+ *
+ * 会清空之前的菜单绑定状态
+ * 根据当前页面尝试自动绑定对应的菜单项
+ * 使按键输入能够正确控制当前页面的菜单选择
+ */
+void ui_button_init(void)
+{
+	ui_button_clear_bind();
+	ui_button_sync_screen_state();
+}
 
 /**
  * @brief 轮询任务，处理按键输入 触发相应的菜单操作
@@ -312,75 +382,4 @@ void ui_button_task(void)
 		ui_button_back_page();
 }
 
-/**
- * @brief 选择下一个菜单
- * @param falg 是否向下选择菜单项，true 表示选择下一个，false 表示选择上一个
- */
-void ui_button_select_menu(bool flag)
-{
-	if (g_menu_count == 0)
-		return;
-
-	if (flag)
-		g_selected_index = (g_selected_index + 1) % g_menu_count;
-	else
-		// 0 跳转最后一项
-		g_selected_index = (g_selected_index == 0) ? g_menu_count - 1 : g_selected_index - 1;
-
-	ui_button_change_key_style(); // 更改样式
-}
-
-/**
- * @brief 跳转到下一个页面
- */
-void ui_button_next_page(void)
-{
-	if (g_menu_count == 0)
-		return;
-
-	ui_button_item_t *selected = &g_menu_items[g_selected_index]; // 获取当前选中的菜单
-
-	if (selected->action) // 优先执行自定义动作
-	{
-		selected->action();
-		return;
-	}
-
-	if (selected->target) // 没有自定义动作 模拟一次 LVGL 点击事件
-		lv_event_send(selected->target, LV_EVENT_CLICKED, NULL);
-}
-
-/**
- * @brief 返回上一个页面
- *
- * 从页面历史记录中获取上一个页面并切换回去
- */
-void ui_button_back_page(void)
-{
-	if (g_screen_history_count == 0)
-		return;
-
-	lv_obj_t *target_screen = g_screen_history[--g_screen_history_count]; // 获取上一个页面对象
-	if (target_screen == NULL)
-		return;
-
-	g_pending_back_target = target_screen;
-	lv_scr_load_anim(target_screen, LV_SCR_LOAD_ANIM_FADE_ON, 500, 100, false); // 切换到上一个页面
-}
-
-/**
- * @brief LVGL 任务处理函数
- *
- * 调用 LVGL 定时器处理函数以更新界面
- */
-void ui_task(void)
-{
-	uint32_t wait_ms = lv_timer_handler();
-
-	if (wait_ms == LV_NO_TIMER_READY)
-	{
-		wait_ms = 5;
-	}
-
-	delay(min(wait_ms, (uint32_t)20));
-}
+/* ---------------------------------- 接口 end ----------------------------------------------- */
