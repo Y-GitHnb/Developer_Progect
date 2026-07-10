@@ -3,15 +3,15 @@
 #include "../Pin/user_pin.h"
 #include "../UI/ui.h"
 
-static float g_batter_value = 0.0f;		// µ±Ç°µçÑ¹
-static uint8_t g_batter_percent = 0;	// µ±Ç°µçÁ¿°Ù·Ö±È
-static unsigned long g_last_update = 0; // ÉÏ´Îµç³ØµçÁ¿Ê±¼ä´Á
+static float g_batter_value = 0.0f;		// å½“å‰ç”µå‹
+static uint8_t g_batter_percent = 0;	// å½“å‰ç”µé‡ç™¾åˆ†æ¯”
+static unsigned long g_last_update = 0; // ä¸Šæ¬¡ç”µæ± ç”µé‡æ—¶é—´æˆ³
 
 /**
- * @brief ¶ÁÈ¡µç³ØµçÑ¹
+ * @brief è¯»å–ç”µæ± ç”µå‹
  *
- * ¼ÆËãÆ½¾ùÖµ ¸ù¾İ·ÖÑ¹±ÈµÃµ½Êµ¼Êµç³ØµçÑ¹
- * @return µç³ØµçÑ¹Öµ (µ¥Î»: V)
+ * è®¡ç®—å¹³å‡å€¼ æ ¹æ®åˆ†å‹æ¯”å¾—åˆ°å®é™…ç”µæ± ç”µå‹
+ * @return ç”µæ± ç”µå‹å€¼ (å•ä½: V)
  */
 static float ui_batter_read_voltage(void)
 {
@@ -23,16 +23,16 @@ static float ui_batter_read_voltage(void)
 		delay(1);
 	}
 
-	float m_adc_avg = (float)m_adc_sum / BATTER_SAMPLE_COUNT;						   // ADC Æ½¾ùÖµ
-	float m_adc_voltage = (m_adc_avg / BATTER_ADC_MAX_VALUE) * BATTER_ADC_REF_VOLTAGE; // ADC µçÑ¹Öµ
+	float m_adc_avg = (float)m_adc_sum / BATTER_SAMPLE_COUNT;						   // ADC å¹³å‡å€¼
+	float m_adc_voltage = (m_adc_avg / BATTER_ADC_MAX_VALUE) * BATTER_ADC_REF_VOLTAGE; // ADC ç”µå‹å€¼
 
-	return m_adc_voltage * BATTER_DIVIDER_RATIO; // Êµ¼Êµç³ØµçÑ¹
+	return m_adc_voltage * BATTER_DIVIDER_RATIO; // å®é™…ç”µæ± ç”µå‹
 }
 
 /**
- * @brief ½«µç³ØµçÑ¹×ª»»ÎªµçÁ¿°Ù·Ö±È
- * @param voltage µç³ØµçÑ¹Öµ (µ¥Î»: V)
- * @return µçÁ¿°Ù·Ö±È (0~100)
+ * @brief å°†ç”µæ± ç”µå‹è½¬æ¢ä¸ºç”µé‡ç™¾åˆ†æ¯”
+ * @param voltage ç”µæ± ç”µå‹å€¼ (å•ä½: V)
+ * @return ç”µé‡ç™¾åˆ†æ¯” (0~100)
  */
 static uint8_t ui_batter_voltage_to_percent(float voltage)
 {
@@ -47,38 +47,42 @@ static uint8_t ui_batter_voltage_to_percent(float voltage)
 }
 
 /**
- * @brief µçÁ¿ÏÔÊ¾
- * @param percent µçÁ¿°Ù·Ö±È (0~100)
+ * @brief ç”µé‡æ˜¾ç¤º
+ * @param percent ç”µé‡ç™¾åˆ†æ¯” (0~100)
  *
- * ¸ù¾İµçÁ¿°Ù·Ö±È¸üĞÂµçÁ¿ÌõµÄÖµ£¬²¢¸ù¾İ²»Í¬µçÁ¿Çø¼äÉèÖÃµçÁ¿ÌõÑÕÉ«
- * - 0~20% ºìÉ«
- * - 21~50% »ÆÉ«
- * - 51~100% À¶É«
+ * æ ¹æ®ç”µé‡ç™¾åˆ†æ¯”æ›´æ–°ç”µé‡æ¡çš„å€¼ï¼Œå¹¶æ ¹æ®ä¸åŒç”µé‡åŒºé—´è®¾ç½®ç”µé‡æ¡é¢œè‰²
+ * - 0~20% çº¢è‰²
+ * - 21~50% é»„è‰²
+ * - 51~100% è“è‰²
  */
 static void ui_batter_set_batter(uint8_t percent)
 {
-	if (ui_ModeBar == NULL)
+	if ((ui_LogInBar == NULL) || (ui_LogInBarText == NULL))
 		return;
 
 	if (percent > 100)
 		percent = 100;
 
-	lv_bar_set_value(ui_ModeBar, percent, LV_ANIM_ON); // ¸üĞÂµçÁ¿ÌõµÄÖµ
+	lv_bar_set_value(ui_LogInBar, percent, LV_ANIM_ON); // æ›´æ–°ç”µé‡æ¡çš„å€¼
+
+	char batter_text[4] = {0};
+	snprintf(batter_text, sizeof(batter_text), "%u", percent); // æ— ç¬¦å·æ•´å‹
+	lv_textarea_set_text(ui_LogInBarText, batter_text);		   // åŒæ­¥æ›´æ–°ç”µé‡æ•°å­—
 
 	if (percent <= 20)
-		lv_obj_set_style_bg_color(ui_ModeBar, lv_color_hex(0xFF3B30), LV_PART_INDICATOR | LV_STATE_DEFAULT); // ºìÉ«
+		lv_obj_set_style_bg_color(ui_LogInBar, lv_color_hex(0xFF3B30), LV_PART_INDICATOR | LV_STATE_DEFAULT); // çº¢è‰²
 	else if (percent <= 50)
-		lv_obj_set_style_bg_color(ui_ModeBar, lv_color_hex(0xFFCC00), LV_PART_INDICATOR | LV_STATE_DEFAULT); // »ÆÉ«
+		lv_obj_set_style_bg_color(ui_LogInBar, lv_color_hex(0xFFCC00), LV_PART_INDICATOR | LV_STATE_DEFAULT); // é»„è‰²
 	else
-		lv_obj_set_style_bg_color(ui_ModeBar, lv_color_hex(0x00AAFF), LV_PART_INDICATOR | LV_STATE_DEFAULT); // À¶É«
+		lv_obj_set_style_bg_color(ui_LogInBar, lv_color_hex(0x00AAFF), LV_PART_INDICATOR | LV_STATE_DEFAULT); // è“è‰²
 }
 
-/* ---------------------------------- ½Ó¿Ú begin ----------------------------------------------- */
+/* ---------------------------------- æ¥å£ begin ----------------------------------------------- */
 
 /**
- * @brief ¸üĞÂµç³Ø×´Ì¬
+ * @brief æ›´æ–°ç”µæ± çŠ¶æ€
  *
- * ¶ÁÈ¡µ±Ç°µç³ØµçÑ¹²¢¼ÆËãµçÁ¿°Ù·Ö±È£¬È»ºó¸üĞÂ UI ÏÔÊ¾
+ * è¯»å–å½“å‰ç”µæ± ç”µå‹å¹¶è®¡ç®—ç”µé‡ç™¾åˆ†æ¯”ï¼Œç„¶åæ›´æ–° UI æ˜¾ç¤º
  */
 void ui_batter_update(void)
 {
@@ -88,9 +92,9 @@ void ui_batter_update(void)
 }
 
 /**
- * @brief µç³Ø²âÁ¿ÈÎÎñ
+ * @brief ç”µæ± æµ‹é‡ä»»åŠ¡
  *
- * ¶¨ÆÚ¶ÁÈ¡µç³ØµçÑ¹²¢¸üĞÂµçÁ¿°Ù·Ö±È£¬Èç¹û´ïµ½¸üĞÂÖÜÆÚÔòË¢ĞÂ UI ÏÔÊ¾
+ * å®šæœŸè¯»å–ç”µæ± ç”µå‹å¹¶æ›´æ–°ç”µé‡ç™¾åˆ†æ¯”ï¼Œå¦‚æœè¾¾åˆ°æ›´æ–°å‘¨æœŸåˆ™åˆ·æ–° UI æ˜¾ç¤º
  */
 void ui_batter_task(void)
 {
@@ -104,12 +108,12 @@ void ui_batter_task(void)
 }
 
 /**
- * @brief »ñÈ¡µ±Ç°µçÁ¿°Ù·Ö±È
- * @return µ±Ç°µçÁ¿°Ù·Ö±È (0~100)
+ * @brief è·å–å½“å‰ç”µé‡ç™¾åˆ†æ¯”
+ * @return å½“å‰ç”µé‡ç™¾åˆ†æ¯” (0~100)
  */
 uint8_t ui_batter_get_percent(void)
 {
 	return g_batter_percent;
 }
 
-/* ---------------------------------- ½Ó¿Ú end ----------------------------------------------- */
+/* ---------------------------------- æ¥å£ end ----------------------------------------------- */

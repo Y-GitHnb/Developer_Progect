@@ -1,28 +1,35 @@
-﻿#include "button.h"
+#include "button.h"
 
 #include "../Pin/user_pin.h"
 #include "../UI/ui.h"
+#include "../UI/ui_events.h"
 
-#define UI_BUTTON_MAX_ITEMS 8	 // 页面可显示的最大选项
-#define UI_BUTTON_DEBOUNCE_MS 30 // 消抖时间 ms
+// *---------- 页面相关 ----------
+#define UI_BUTTON_MAX_ITEMS 7 // 页面可显示的最大选项
 
-static uint8_t g_selected_index = 0; // 选中的可选项序号
-static uint8_t g_menu_count = 0;	 // 页面有几个可选项
-
-static lv_obj_t *g_bound_screen = NULL;					   // 页面绑定的 LVGL 对象
+static uint8_t g_menu_count = 0;						   // 页面有几个可选项
+static uint8_t g_selected_index = 0;					   // 选中的可选项序号
 static ui_button_item_t g_menu_items[UI_BUTTON_MAX_ITEMS]; // 页面可选菜单项
+static lv_obj_t *g_bound_screen = NULL;					   // 页面绑定的 LVGL 对象
 
 static uint8_t g_screen_history_count = 0;					  // 页面历史记录数量
-static lv_obj_t *g_last_active_screen = NULL;				  // 上一个 LVGL 对象
-static lv_obj_t *g_screen_history[UI_BUTTON_MAX_ITEMS] = {0}; // 历史 LVGL 对象记录
-static lv_obj_t *g_pending_back_target = NULL;				  // 返回的目标页面（切页中）
+static lv_obj_t *g_screen_history[UI_BUTTON_MAX_ITEMS] = {0}; // 历史 LVGL 页面记录
+static lv_obj_t *g_last_active_screen = NULL;				  // 上一个 LVGL 页面
+static lv_obj_t *g_pending_back_target = NULL;				  // 返回的目标页面（切页用）
 
+// *---------- 密码相关 ----------
+extern bool Login_Flag;
+
+uint8_t g_input_pw_buf_len = 0;					   // 当前输入密码长度
+char g_input_pw_buf[UI_PASSWORD_LENGTH + 1] = {0}; // 当前输入密码
+
+// *---------- 函数声明 ----------
 static void ui_button_set_screen_menu(const ui_button_item_t *items, uint8_t count);
 static void ui_button_clear_bind(void);
+static void ui_button_reset_password_input(void);
 
 /* ---------------------------------- 控件 begin ----------------------------------------------- */
 
-static lv_obj_t *ui_button_get_now_roller(void);
 /**
  * @brief 获取当前页面滚轮控件
  * @return 当前页面的滚轮控件对象指针，没有返回 NULL
@@ -34,37 +41,106 @@ static lv_obj_t *ui_button_get_now_roller(void)
 {
 	lv_obj_t *current_screen = lv_scr_act(); // 获取当前页面
 
-	if (current_screen == ui_Infrared)
-		return ui_HWRoller;
+	if (current_screen == ui_HWMode)
+		return ui_HWModeRoller;
 
-	if (current_screen == ui_Bluetooth)
-		return ui_LYRoller;
+	if (current_screen == ui_LYMode)
+		// return ui_LYModeRoller;
+		;
 
 	return NULL;
 }
 
 /* ---------------------------------- 控件 end ----------------------------------------------- */
 
+/* ---------------------------------- 模式区分 begin ----------------------------------------------- */
+
+/**
+ * @brief 口径页样式
+ * @param disabled true 用户，false 管理员
+ */
+static void ui_button_kjpage_write_disabled_style(bool disabled)
+{
+	if (ui_KJPageWriteText == NULL)
+		return;
+
+	if (disabled)
+	{
+		lv_obj_add_state(ui_KJPageWriteText, LV_STATE_DISABLED);													// 禁用
+		lv_obj_set_style_bg_color(ui_KJPageWriteText, lv_color_hex(0xE0E0E0), LV_PART_MAIN | LV_STATE_DEFAULT);		// 背景灰色
+		lv_obj_set_style_bg_opa(ui_KJPageWriteText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);							// 背景不透明
+		lv_obj_set_style_border_color(ui_KJPageWriteText, lv_color_hex(0xB0B0B0), LV_PART_MAIN | LV_STATE_DEFAULT); // 边框灰色
+		lv_obj_set_style_border_width(ui_KJPageWriteText, 2, LV_PART_MAIN | LV_STATE_DEFAULT);						// 边框 2
+		lv_obj_set_style_text_color(ui_KJPageWriteText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT);	// 文字灰色
+	}
+	else
+	{
+		lv_obj_clear_state(ui_KJPageWriteText, LV_STATE_DISABLED);													// 取消禁用
+		lv_obj_set_style_bg_color(ui_KJPageWriteText, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);		// 背景白色
+		lv_obj_set_style_bg_opa(ui_KJPageWriteText, 255, LV_PART_MAIN | LV_STATE_DEFAULT);							// 背景不透明
+		lv_obj_set_style_border_color(ui_KJPageWriteText, lv_color_hex(0x7D7D7D), LV_PART_MAIN | LV_STATE_DEFAULT); // 边框灰色
+		lv_obj_set_style_border_width(ui_KJPageWriteText, 3, LV_PART_MAIN | LV_STATE_DEFAULT);						// 边框 2
+		lv_obj_set_style_text_color(ui_KJPageWriteText, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);	// 文字黑色
+	}
+}
+
+/* ---------------------------------- 控件 end ----------------------------------------------- */
+
 /* ---------------------------------- 页面 begin ----------------------------------------------- */
+
+// 用户登录
+static void ui_button_open_user_modeselect(void)
+{
+	Login_Flag = false;
+	_ui_screen_change(&ui_ModeSelect,			   // 切换到模式选择页面
+					  LV_SCR_LOAD_ANIM_FADE_ON,	   // 动画
+					  700,						   // 动画时长 1000ms
+					  0,						   // 无延迟
+					  &ui_ModeSelect_screen_init); // 切换后调用函数：模式选择页面
+}
+
+// 管理员进入密码页
+static void ui_button_open_admin_loginpw(void)
+{
+	Login_Flag = false;
+	_ui_screen_change(&ui_LogInPW,				// 切换到密码页
+					  LV_SCR_LOAD_ANIM_FADE_ON, // 动画
+					  700,						// 动画时长
+					  0,						// 无延迟
+					  &ui_LogInPW_screen_init);
+}
 
 // 进入红外页面
 static void ui_button_open_infrared(void)
 {
-	_ui_screen_change(&ui_Infrared,				 // 切换到红外模式页面
-					  LV_SCR_LOAD_ANIM_FADE_ON,	 // 左移动画
-					  500,						 // 动画时长 1000ms
-					  100,						 // 无延迟
-					  &ui_Infrared_screen_init); // 切换后调用函数：红外模式页面
+	_ui_screen_change(&ui_HWMode,				// 切换到红外模式页面
+					  LV_SCR_LOAD_ANIM_FADE_ON, // 动画
+					  700,						// 动画时长 1000ms
+					  0,						// 无延迟
+					  &ui_HWMode_screen_init);	// 切换后调用函数：红外模式页面
 }
 
 // 进入蓝牙页面
 static void ui_button_open_bluetooth(void)
 {
-	_ui_screen_change(&ui_Bluetooth,			  // 切换到蓝牙模式页面
-					  LV_SCR_LOAD_ANIM_FADE_ON,	  // 左移动画
-					  500,						  // 动画时长 1000ms
-					  100,						  // 无延迟
-					  &ui_Bluetooth_screen_init); // 切换后调用函数：蓝牙模式页面
+	_ui_screen_change(&ui_LYMode,				// 切换到蓝牙模式页面
+					  LV_SCR_LOAD_ANIM_FADE_ON, // 动画
+					  700,						// 动画时长 1000ms
+					  0,						// 无延迟
+					  &ui_LYMode_screen_init);	// 切换后调用函数：蓝牙模式页面
+}
+
+/**
+ * @brief 绑定 登录页
+ */
+static void ui_button_bind_loginpage_menu(void)
+{
+	ui_button_item_t login_items[] = {
+		{ui_UserLogInText, ui_button_open_user_modeselect},
+		{ui_AdminLogInText, ui_button_open_admin_loginpw},
+	};
+
+	ui_button_set_screen_menu(login_items, 2);
 }
 
 /**
@@ -74,8 +150,8 @@ static void ui_button_bind_modepage_menu(void)
 {
 	// 初始两个菜单文本回调
 	ui_button_item_t mode_items[] = {
-		{ui_ModeHWText, ui_button_open_infrared},
-		{ui_ModeLYText, ui_button_open_bluetooth},
+		{ui_HWModeSelectText, NULL},
+		{ui_LYModeSelectText, NULL},
 	};
 
 	ui_button_set_screen_menu(mode_items, 2);
@@ -86,12 +162,24 @@ static void ui_button_bind_modepage_menu(void)
  */
 static void ui_button_bind_kjpage_menu(void)
 {
+	if (Login_Flag)
+	{
+		ui_button_item_t kjpage_items[] = {
+			{ui_KJPageReadText, NULL},
+			{ui_KJPageWriteText, NULL},
+		};
+
+		ui_button_set_screen_menu(kjpage_items, 2);
+		ui_button_kjpage_write_disabled_style(false);
+		return;
+	}
+
 	ui_button_item_t kjpage_items[] = {
-		{ui_KJReadText, NULL},
-		{ui_KJWriteText, NULL},
+		{ui_KJPageReadText, NULL},
 	};
 
-	ui_button_set_screen_menu(kjpage_items, 2);
+	ui_button_set_screen_menu(kjpage_items, 1);
+	ui_button_kjpage_write_disabled_style(true);
 }
 
 /**
@@ -105,23 +193,164 @@ static void ui_button_sync_screen_state(void)
 {
 	lv_obj_t *m_now_screen_state = lv_scr_act(); // 获取当前显示的页面对象
 
-	if ((m_now_screen_state == ui_Mode) && (g_bound_screen != ui_Mode))
+	// 当前登录页
+	if ((m_now_screen_state == ui_LogIn) && (g_bound_screen != ui_LogIn))
+	{
+		ui_button_bind_loginpage_menu(); // 绑定登录页菜单项
+		return;
+	}
+
+	// 当前登录密码页
+	if ((m_now_screen_state == ui_LogInPW) && (g_bound_screen != ui_LogInPW))
+	{
+		ui_button_clear_bind();
+		g_bound_screen = ui_LogInPW;
+		ui_button_reset_password_input();
+		return;
+	}
+
+	// 当前模式选择页
+	if ((m_now_screen_state == ui_ModeSelect) && (g_bound_screen != ui_ModeSelect))
 	{
 		ui_button_bind_modepage_menu(); // 绑定模式页菜单项
 		return;
 	}
 
+	// 当前口径页
 	if ((m_now_screen_state == ui_KJPage) && (g_bound_screen != ui_KJPage))
 	{
 		ui_button_bind_kjpage_menu(); // 绑定口径页菜单项
 		return;
 	}
 
+	// 当前绑定页面与当前显示页面不一致，清空绑定
 	if (g_bound_screen && (m_now_screen_state != g_bound_screen))
 		ui_button_clear_bind();
 }
 
 /* ---------------------------------- 页面 end ----------------------------------------------- */
+
+/* ---------------------------------- 密码 begin ----------------------------------------------- */
+
+/**
+ * @brief 重置密码页输入状态
+ *
+ * 清空当前输入内容，隐藏提示
+ */
+static void ui_button_reset_password_input(void)
+{
+	g_input_pw_buf_len = 0;
+	g_input_pw_buf[0] = '\0';
+
+	Login_Flag = false;
+
+	if (ui_LogInPWText != NULL)
+	{
+		lv_textarea_set_text(ui_LogInPWText, "");			// 清空输入文本
+		lv_obj_add_state(ui_LogInPWText, LV_STATE_FOCUSED); // 显示光标
+	}
+
+	if (ui_LogInPWRightText != NULL)
+		lv_obj_add_flag(ui_LogInPWRightText, LV_OBJ_FLAG_HIDDEN); // 隐藏 Right 文本
+
+	if (ui_LogInPWErrorText != NULL)
+		lv_obj_add_flag(ui_LogInPWErrorText, LV_OBJ_FLAG_HIDDEN); // 隐藏 Error 文本
+}
+
+/**
+ * @brief 密码页输入
+ * @param matrix_key 按键值
+ * @return 是否处理了该按键
+ *
+ * 数字输入、ESC 删除、ENT 校验
+ */
+static bool ui_button_modepw_key(uint8_t matrix_key)
+{
+	if ((lv_scr_act() != ui_LogInPW) || (ui_LogInPWText == NULL))
+		return false;
+
+	if (matrix_key == KEY_NONE)
+		return false;
+
+	// 隐藏文本
+	if (ui_LogInPWRightText != NULL)
+		lv_obj_add_flag(ui_LogInPWRightText, LV_OBJ_FLAG_HIDDEN);
+	if (ui_LogInPWErrorText != NULL)
+		lv_obj_add_flag(ui_LogInPWErrorText, LV_OBJ_FLAG_HIDDEN);
+
+	bool is_digit_key = true;  // 是否是数字
+	uint8_t m_input_digit = 0; // 输入数字
+
+	switch (matrix_key)
+	{
+	case KEY_0:
+		m_input_digit = 0;
+		break;
+	case KEY_1:
+		m_input_digit = 1;
+		break;
+	case KEY_2:
+		m_input_digit = 2;
+		break;
+	case KEY_3:
+		m_input_digit = 3;
+		break;
+	case KEY_4:
+		m_input_digit = 4;
+		break;
+	case KEY_5:
+		m_input_digit = 5;
+		break;
+	case KEY_6:
+		m_input_digit = 6;
+		break;
+	case KEY_7:
+		m_input_digit = 7;
+		break;
+	case KEY_8:
+		m_input_digit = 8;
+		break;
+	case KEY_9:
+		m_input_digit = 9;
+		break;
+	default:
+		is_digit_key = false;
+		break;
+	}
+
+	if (is_digit_key)
+	{
+		if (g_input_pw_buf_len >= UI_PASSWORD_LENGTH)
+			return true;
+
+		g_input_pw_buf[g_input_pw_buf_len++] = (char)('0' + m_input_digit); // 输入数字添加到密码缓冲区
+		g_input_pw_buf[g_input_pw_buf_len] = '\0';
+		lv_textarea_set_text(ui_LogInPWText, g_input_pw_buf); // 更新显示
+		return true;
+	}
+
+	if (matrix_key == KEY_ENT) // 判断
+	{
+		if (ui_LogInPWText != NULL)
+			lv_event_send(ui_LogInPWText, LV_EVENT_CLICKED, NULL); // 点击 LogInPW
+
+		return true;
+	}
+
+	if (matrix_key == KEY_F4) // 删除
+	{
+		if (g_input_pw_buf_len == 0)
+			return false;
+
+		g_input_pw_buf[--g_input_pw_buf_len] = '\0';
+		lv_textarea_set_text(ui_LogInPWText, g_input_pw_buf);
+		return true;
+	}
+
+	return false;
+}
+
+/* ---------------------------------- 密码 end ----------------------------------------------- */
 
 /* ---------------------------------- 通用 begin ----------------------------------------------- */
 
@@ -203,7 +432,8 @@ static void ui_button_change_screen_history(void)
 	if (current_screen == g_last_active_screen)
 		return;
 
-	if (g_screen_history_count < UI_BUTTON_MAX_ITEMS)
+	// 不要登录密码页
+	if ((g_last_active_screen != ui_LogInPW) && (g_screen_history_count < UI_BUTTON_MAX_ITEMS))
 		g_screen_history[g_screen_history_count++] = g_last_active_screen;
 
 	g_last_active_screen = current_screen;
@@ -367,6 +597,9 @@ void ui_button_task(void)
 	ui_button_sync_screen_state();	   // 同步页面状态
 
 	if (ui_button_roller_key(m_matrix_key)) // 滚轮控件
+		return;
+
+	if (ui_button_modepw_key(m_matrix_key)) // 密码页输入
 		return;
 
 	if (m_matrix_key == KEY_UP)

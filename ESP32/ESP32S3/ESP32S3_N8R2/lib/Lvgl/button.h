@@ -1,8 +1,9 @@
-﻿#ifndef _BUTTON_H
+#ifndef _BUTTON_H
 #define _BUTTON_H
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
 #ifdef __cplusplus
 extern "C"
@@ -15,7 +16,7 @@ extern "C"
 	typedef struct
 	{
 		lv_obj_t *target;		// LVGL 控件
-		ui_button_fun_t action; // 键按下后执行的函数
+		ui_button_fun_t action; // 回调函数
 	} ui_button_item_t;
 
 	void ui_button_init(void);

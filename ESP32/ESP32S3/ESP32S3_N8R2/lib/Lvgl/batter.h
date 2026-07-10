@@ -2,17 +2,18 @@
 #define _BATTER_H
 
 #include <stdint.h>
+#include <stdio.h>
 
-#define BATTER_ADC_MAX_VALUE 4095.0f // ADC ×î´óÖµ
+#define BATTER_ADC_MAX_VALUE 4095.0f // ADC æœ€å¤§å€¼
 
-#define BATTER_ADC_REF_VOLTAGE 3.3f // ADC ²Î¿¼µçÑ¹
-#define BATTER_EMPTY_VOLTAGE 3.0f	// µç³Ø¿ÕµçÑ¹
-#define BATTER_FULL_VOLTAGE 4.2f	// µç³ØÂúµçÑ¹
-#define BATTER_DIVIDER_RATIO 2.0f	// ·ÖÑ¹±È
+#define BATTER_ADC_REF_VOLTAGE 3.3f // ADC å‚è€ƒç”µå‹
+#define BATTER_EMPTY_VOLTAGE 3.0f	// ç”µæ± ç©ºç”µå‹
+#define BATTER_FULL_VOLTAGE 4.2f	// ç”µæ± æ»¡ç”µå‹
+#define BATTER_DIVIDER_RATIO 2.0f	// åˆ†å‹æ¯”
 
-#define BATTER_SAMPLE_COUNT 16 // ADC ²ÉÑù´ÎÊı
+#define BATTER_SAMPLE_COUNT 16 // ADC é‡‡æ ·æ¬¡æ•°
 
-#define BATTER_UPDATE_PERIOD_MS 1000 * 60 // µçÁ¿¸üĞÂÖÜÆÚ (µ¥Î»: ms)
+#define BATTER_UPDATE_PERIOD_MS 1000 * 60 // ç”µé‡æ›´æ–°å‘¨æœŸ (å•ä½: ms)
 
 void ui_batter_update(void);
 void ui_batter_task(void);

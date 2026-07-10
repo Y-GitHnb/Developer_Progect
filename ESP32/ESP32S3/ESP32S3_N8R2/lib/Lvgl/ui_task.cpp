@@ -5,9 +5,9 @@
 #include "../UI/ui.h"
 
 /**
- * @brief LVGL 任务处理函数
+ * @brief LVGL 浠诲姟澶勭悊鍑芥暟
  *
- * 调用 LVGL 定时器处理函数以更新界面
+ * 璋冪敤 LVGL 瀹氭椂鍣ㄥ鐞嗗嚱鏁颁互鏇存柊鐣岄潰
  */
 void ui_update_task(void)
 {

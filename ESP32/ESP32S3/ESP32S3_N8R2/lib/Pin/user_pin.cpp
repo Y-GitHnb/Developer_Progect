@@ -1,4 +1,4 @@
-﻿#include "user_pin.h"
+#include "user_pin.h"
 
 static const uint8_t MATRIX_KEY_LINES[] = {
 	KEY_Line1,
