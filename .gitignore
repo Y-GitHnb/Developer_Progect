@@ -30,3 +30,6 @@ OBJ/
 !*.c
 !*.bin
 !*.hex
+
+# PlatformIO 构建目录和自动下载的依赖
+.pio/
