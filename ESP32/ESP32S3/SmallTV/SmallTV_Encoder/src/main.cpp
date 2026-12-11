@@ -13,21 +13,20 @@ void setup()
 #if WS2812_ON
 	myWs2812Class.init();
 #endif
-	// 	myConfigClass.init();
+	myConfigClass.init();
 
-	// 	myLcdClass.init();
-	// 	myWifiClass.init();
-	// 	myLcdClass.setupWifiShow();
+	myLcdClass.init();
+	myWifiClass.init();
+	myLcdClass.setupWifiShow();
 
-	// 	delay(1000);
-	// #if WS2812_ON
-	// 	myWs2812Class.showColor(WS2812_COLOR_BLACK);
-	// #endif
+	delay(1000);
+#if WS2812_ON
+	myWs2812Class.showColor(WS2812_COLOR_BLACK);
+#endif
 }
 
 void loop()
 {
-	/*
 	// uint32_t m_time1 = millis();
 
 	// ESP ¸´Î»
@@ -50,7 +49,5 @@ void loop()
 	myWifiClass.wifiReconnection();
 
 	// uint32_t m_time2 = millis();
-
 	// Serial.println("RunTimed:" + String(m_time2 - m_time1) + "ms");
-	*/
 }
