@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小电视 · 连接网络</title>
+<style>
+	* {
+		box-sizing: border-box
+	}
+
+	body {
+		margin: 0;
+		color: #282640;
+		background: #f9f5ed radial-gradient(#dbd4ca 1px, transparent 1px) 0 0/19px 19px;
+		font: 15px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+		padding: clamp(14px, 5vh, 58px) 14px
+	}
+
+	main {
+		max-width: 438px;
+		background: #fffdf8;
+		margin: auto;
+		border: 2px solid;
+		border-radius: 28px;
+		overflow: hidden;
+		box-shadow: 5px 6px #282640
+	}
+
+	header {
+		background: #d9d5ff;
+		border-bottom: 2px solid;
+		position: relative
+	}
+
+	svg {
+		display: block;
+		width: 100%
+	}
+
+	section {
+		padding: 22px clamp(17px, 6vw, 32px) 25px
+	}
+
+	h1 {
+		font-size: 25px;
+		line-height: 1.3;
+		margin: 0 0 6px
+	}
+
+	p {
+		margin: 0;
+		color: #615e73;
+		font-size: 14px
+	}
+
+	label {
+		font-weight: 650;
+		display: block;
+		margin: 17px 0 6px
+	}
+
+	input,
+	button {
+		font: inherit;
+		font-size: 16px;
+		color: inherit
+	}
+
+	input {
+		width: 100%;
+		padding: 12px 14px;
+		border: 1.5px solid #c6c1d5;
+		border-radius: 13px;
+		background: white
+	}
+
+	input:focus {
+		outline: 3px solid #dcd6ff;
+		border-color: #604abd
+	}
+
+	input::placeholder {
+		color: #837e91;
+		font-size: 14px
+	}
+
+	.field {
+		position: relative
+	}
+
+	#password {
+		padding-right: 65px
+	}
+
+	button {
+		cursor: pointer;
+		font-weight: 700
+	}
+
+	#toggle {
+		position: absolute;
+		right: 2px;
+		top: 2px;
+		bottom: 2px;
+		color: #5940ac;
+		background: none;
+		border: 0;
+		padding: 0 13px;
+		font-size: 14px
+	}
+
+	summary {
+		cursor: pointer;
+		font-size: 14px;
+		margin: 17px 0;
+		color: #57499b;
+		font-weight: 600
+	}
+
+	details p {
+		margin-top: 6px;
+		font-size: 13px
+	}
+
+	#save {
+		width: 100%;
+		background: #ff9477;
+		border: 2px solid;
+		border-radius: 14px;
+		box-shadow: 0 3px #282640;
+		padding: 12px;
+		margin: 4px 0 16px
+	}
+
+	#save:active {
+		transform: translateY(3px);
+		box-shadow: none
+	}
+
+	footer {
+		text-align: center;
+		color: #666077;
+		font-size: 13px
+	}
+
+	#err {
+		color: #a32931;
+		margin: 6px 0
+	}
+
+	[hidden] {
+		display: none !important
+	}
+
+	@media(max-height:690px) {
+		body {
+			padding-top: 10px
+		}
+
+		header svg {
+			height: 120px
+		}
+
+		section {
+			padding-top: 14px
+		}
+
+		label {
+			margin-top: 10px
+		}
+	}
+</style>
+<main>
+	<header>
+		<svg viewBox="0 0 420 166" aria-hidden="true">
+			<g stroke="#292440" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+				<path fill="#fff3bb"
+					d="M74 48q0 19 16 20-16 1-16 20-1-19-17-20 16-1 17-20Z M344 93q0 14 13 15-13 1-13 15-1-14-13-15 12-1 13-15Z" />
+				<path fill="#fffdf8"
+					d="M-5 144Q13 108 43 128Q59 92 98 131Q131 114 152 141H262Q292 109 313 133Q347 111 370 137Q394 107 427 132V175H-5Z" />
+				<ellipse cx="210" cy="148" rx="103" ry="8" fill="#b1a3ee" stroke="none" />
+				<path d="M172 21l24 26 22-32 M145 130v16h15l7-16 M250 130l7 16h15v-16" fill="#493d70" />
+				<circle cx="172" cy="21" r="4" fill="#ff9877" />
+				<circle cx="218" cy="15" r="4" fill="#ff9877" />
+				<rect x="123" y="43" width="175" height="96" rx="22" fill="#e66c58" />
+				<rect x="119" y="39" width="173" height="95" rx="21" fill="#ff9877" />
+				<rect x="131" y="50" width="117" height="73" rx="16" fill="#fff7d9" />
+				<path d="M166 80v7m46-7v7m-30 4q8 12 16 0" fill="none" stroke-width="5" />
+				<path stroke="#ff9988" stroke-width="6" d="M154 95h9m54 0h9" />
+				<circle cx="269" cy="67" r="11" fill="#ffe89b" />
+				<path d="M269 67l5-6m-12 29h14m-14 9h14m-14 9h14" />
+				<path fill="none" d="M308 38q19-17 39 0m-32 8q12-11 25 0m-17 8q5-4 10 0" />
+				<circle cx="328" cy="61" r="2" />
+				<path fill="#ff826f" d="M101 48C70 32 96 15 101 30C110 13 129 33 101 48Z" />
+			</g>
+		</svg>
+	</header>
+	<section>
+		<h1>给小电视连上网</h1>
+		<p>请使用家里的 2.4 GHz Wi-Fi，连接后就能同步天气、时间和彼此的消息。</p>
+		<form action="/" method="post" accept-charset="UTF-8" autocomplete="off">
+			<label for="ssid">Wi-Fi 名称</label>
+			<input id="ssid" name="ssid" required maxlength="32" autocapitalize="none" spellcheck="false"
+				placeholder="输入完整的网络名称">
+			<label for="password">Wi-Fi 密码</label>
+			<div class="field"><input id="password" name="password" type="password" maxlength="64" autocomplete="off"
+					placeholder="开放网络可留空"><button type="button" id="toggle" hidden aria-controls="password">显示</button>
+			</div>
+			<details>
+				<summary>天气城市 · 默认自动定位</summary>
+				<label for="citycode">城市代码（选填）</label>
+				<input id="citycode" name="citycode" inputmode="numeric" maxlength="9" pattern="[0-9]{9}"
+					placeholder="例如 101010200" title="请填写 9 位数字或留空">
+				<p>留空时根据网络地址定位。城市不准确时，可填写对应区县的 9 位天气代码。</p>
+			</details>
+			<p id="err" role="alert"></p>
+			<button id="save" type="submit">保存并连接　→</button>
+			<footer>保存后小电视会自动重启，手机可切回原网络。</footer>
+		</form>
+	</section>
+</main>
+<script>
+	const el = id => document.getElementById(id), pw = el('password'), btn = el('toggle'), city = el('citycode');
+	btn.hidden = false;
+	btn.onclick = () => {
+		const show = pw.type === 'password';
+		pw.type = show ? 'text' : 'password';
+		btn.textContent = show ? '隐藏' : '显示';
+	};
+	city.oninvalid = () => city.parentElement.open = true;
+	document.forms[0].onsubmit = e => {
+		const bytes = x => new Blob([x.value]).size;
+		const msg = bytes(el('ssid')) > 32 ? '网络名称不能超过 32 字节' : bytes(pw) > 64 ? '密码不能超过 64 字节' : '';
+		el('err').textContent = msg;
+		if (msg) e.preventDefault();
+	};
+</script>
+
+</html>
