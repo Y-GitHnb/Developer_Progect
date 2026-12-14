@@ -18,18 +18,21 @@ extern CRGB leds[];
 namespace
 {
 	Preferences prefs;
+
 	enum Page
 	{
 		Clock,
-		Days,
-		Mail,
-		Lamps,
-		Link,
-		Light,
+		Days,  // 纪念日
+		Mail,  // 心意卡片
+		Lamps, // 互动灯光
+		Link,  // 设备配对
+		Light, // 背景亮度
 		PageCount
 	};
 	Page page = Clock;
+
 	using namespace LoveConfig;
+
 	static_assert(sizeof(titles) / sizeof(*titles) == PageCount, "Page titles mismatch");
 	static_assert(sizeof(names) / sizeof(*names) == SignalEnd && sizeof(colors) / sizeof(*colors) == SignalEnd, "Signal settings mismatch");
 	bool sideB, editing, dirty = true, peer, wasReady, readWhileBusy;

@@ -1,7 +1,9 @@
 #pragma once
+
 // RGB565 row spans: offset, length, then pixels. 116 x 80.
 namespace LoveArt
 {
+	// 信函
 	static const uint16_t letter[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -83,6 +85,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 想念
 	static const uint16_t miss[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -164,6 +168,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 拥抱
 	static const uint16_t hug[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -245,6 +251,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 早安
 	static const uint16_t morning[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -326,6 +334,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 晚安
 	static const uint16_t night[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -407,6 +417,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 喝水
 	static const uint16_t water[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -488,6 +500,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 亲
 	static const uint16_t kiss[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -569,6 +583,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 配对
 	static const uint16_t pair[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -650,6 +666,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 调节亮度
 	static const uint16_t bright[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -731,6 +749,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 灯
 	static const uint16_t lamps[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -812,6 +832,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 玫红
 	static const uint16_t rose[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -893,6 +915,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 海蓝
 	static const uint16_t ocean[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -974,6 +998,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 蜜糖
 	static const uint16_t honey[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -1055,6 +1081,8 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
+	// 已读回复
 	static const uint16_t done[] PROGMEM = {
 		116, 0,
 		116, 0,
@@ -1136,6 +1164,7 @@ namespace LoveArt
 		116, 0,
 		116, 0,
 		116, 0};
+
 	static const uint16_t fail[] PROGMEM = {
 		116, 0,
 		116, 0,

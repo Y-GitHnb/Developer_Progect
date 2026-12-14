@@ -6,6 +6,8 @@
 #include "myWeb.h"
 #include "myLove.h"
 
+// 更换电脑后创建密码路径: SmallTV_V3_Love\include\mqttSecrets.h
+
 void setup()
 {
 	Serial.begin(SerialBaudConfig);
