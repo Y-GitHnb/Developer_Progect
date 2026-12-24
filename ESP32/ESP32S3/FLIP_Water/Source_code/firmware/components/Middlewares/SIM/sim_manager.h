@@ -1,32 +1,17 @@
 #pragma once
-
 #include <stdint.h>
 
-#include "esp_err.h"
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-typedef enum {
-    SIM_MODE_NONE = -1,
-    SIM_MODE_WATER = 0,
-    SIM_MODE_FIRE = 1,
-} sim_mode_t;
+typedef enum { OCEAN, STARS, LAVA, HONEY, GLOW, SODA, SAND, CLASSIC, FIRE, MODE_COUNT } fluid_mode_t;
 
 typedef struct {
-    int core_id;
-    uint32_t stack_size;
-    int priority;
-    uint32_t stop_timeout_ms;
-} sim_runtime_config_t;
+    uint8_t mode, palette, brightness;
+} settings_t;
 
-esp_err_t sim_manager_init(const sim_runtime_config_t* cfg);
-esp_err_t sim_manager_start(sim_mode_t mode);
-esp_err_t sim_manager_switch(sim_mode_t mode);
-esp_err_t sim_manager_stop(void);
-sim_mode_t sim_manager_current(void);
+typedef struct {
+    settings_t settings;
+    uint8_t limit;
+    float gx, gy, shake;
+} frame_input_t;
 
-#ifdef __cplusplus
-}
-#endif
+void sim_start(void);
+void sim_update(frame_input_t input);

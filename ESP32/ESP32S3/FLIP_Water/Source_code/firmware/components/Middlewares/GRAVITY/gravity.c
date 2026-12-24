@@ -13,6 +13,8 @@ static const char* TAG = "gravity";
 
 static float s_gx = 0.0f;
 static float s_gy = 0.0f;
+static float s_impulse;
+static unsigned s_sample;
 static bool s_valid = false;
 static portMUX_TYPE s_gravity_mux = portMUX_INITIALIZER_UNLOCKED;
 
@@ -92,6 +94,8 @@ static void gravity_sensor_task(void* arg) {
 
     float gx_f = 0.0f;
     float gy_f = 0.0f;
+    float px=0, py=0, pz=0;
+    bool first=true;
 
     while (1) {
         mpu6050_acce_value_t acce;
@@ -127,7 +131,17 @@ static void gravity_sensor_task(void* arg) {
             gx_f = (1.0f - SENSOR_LPF_ALPHA) * gx_f + SENSOR_LPF_ALPHA * gx;
             gy_f = (1.0f - SENSOR_LPF_ALPHA) * gy_f + SENSOR_LPF_ALPHA * gy;
 
-            gravity_set(gx_f, gy_f);
+            float dx=ax-px, dy=ay-py, dz=az-pz;
+            float impulse=first ? 0 : sqrtf(dx*dx+dy*dy+dz*dz);
+            px=ax; py=ay; pz=az;
+            if (first) { gx_f=gx; gy_f=gy; first=false; }
+            portENTER_CRITICAL(&s_gravity_mux);
+            s_gx=gx_f;
+            s_gy=gy_f;
+            s_impulse=impulse;
+            ++s_sample;
+            s_valid=true;
+            portEXIT_CRITICAL(&s_gravity_mux);
         } else {
             ESP_LOGW(TAG, "mpu6050_get_acce failed: %s", esp_err_to_name(ret));
         }
@@ -158,6 +172,8 @@ gravity_xy_t gravity_get(void) {
     portENTER_CRITICAL(&s_gravity_mux);
     out.gx = s_gx;
     out.gy = s_gy;
+    out.impulse=s_impulse;
+    out.sample=s_sample;
     out.valid = s_valid;
     portEXIT_CRITICAL(&s_gravity_mux);
 

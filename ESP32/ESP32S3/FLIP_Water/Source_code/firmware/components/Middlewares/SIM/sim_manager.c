@@ -1,104 +1,73 @@
 #include "sim_manager.h"
-
-#include <stdbool.h>
-
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "fire_sim.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "panel_config.h"
+#include "rgb.h"
 #include "water_sim.h"
 
-static const char* TAG = "sim_manager";
+static QueueHandle_t inputs;
 
-static sim_runtime_config_t s_cfg = {
-    .core_id = 1,
-    .stack_size = 8192,
-    .priority = 5,
-    .stop_timeout_ms = 1000,
-};
-
-static sim_mode_t s_current = SIM_MODE_NONE;
-static bool s_inited = false;
-
-static esp_err_t start_mode(sim_mode_t mode) {
-    if (mode == SIM_MODE_WATER) {
-        return water_sim_start(s_cfg.core_id, s_cfg.stack_size, s_cfg.priority);
+static void render(void *arg) {
+    FlipFluid *fluid = arg;
+    frame_input_t in;
+    xQueuePeek(inputs, &in, portMAX_DELAY);
+    rgb_init();
+    int pressure = 10;
+    int64_t next = esp_timer_get_time(), peak = 0;
+    unsigned count = 0;
+    for (;;) {
+        xQueuePeek(inputs, &in, 0);
+        if (!in.limit) {
+            rgb_clear();
+            do {
+                vTaskDelay(pdMS_TO_TICKS(50));
+                xQueuePeek(inputs, &in, 0);
+            } while (!in.limit);
+            next = esp_timer_get_time();
+        }
+        int64_t start = esp_timer_get_time();
+        rgb_set_limit(in.limit);
+        if (in.settings.mode == FIRE)
+            fire_frame(in, start / 1000);
+        else
+            water_frame(fluid, in, pressure);
+        rgb_show();
+        int64_t elapsed = esp_timer_get_time() - start;
+        if (elapsed > peak) peak = elapsed;
+        if (++count == 60) {
+            if (peak > 33000 && pressure > 6)
+                --pressure;
+            else if (peak < 22000 && pressure < 16)
+                ++pressure;
+            ESP_LOGD("fluid", "peak %ld us, pressure %d, stack %u", (long)peak, pressure,
+                     (unsigned)uxTaskGetStackHighWaterMark(NULL));
+            count = 0;
+            peak = 0;
+        }
+        // Accumulate fractional ticks to avoid 30 ms frames at 100 Hz.
+        next += 1000000 / 30;
+        int64_t now = esp_timer_get_time();
+        if (next < now) next = now;
+        vTaskDelay(1 + (next - now) * configTICK_RATE_HZ / 1000000);
     }
-    if (mode == SIM_MODE_FIRE) {
-        return fire_sim_start(s_cfg.core_id, s_cfg.stack_size, s_cfg.priority);
-    }
-    return ESP_ERR_INVALID_ARG;
 }
 
-static esp_err_t stop_mode(sim_mode_t mode) {
-    if (mode == SIM_MODE_WATER) {
-        return water_sim_stop(s_cfg.stop_timeout_ms);
+void sim_start(void) {
+    FlipFluid *fluid = flip_create(1, 1, PANEL_WIDTH, .6f);
+    inputs = xQueueCreate(1, sizeof(frame_input_t));
+    if (!fluid || !inputs ||
+        xTaskCreatePinnedToCore(render, "fluid", 8192, fluid, 5, NULL, 1) != pdPASS) {
+        if (fluid) flip_destroy(fluid);
+        if (inputs) vQueueDelete(inputs);
+        inputs = NULL;
+        ESP_LOGE("fluid", "Cannot allocate simulation");
     }
-    if (mode == SIM_MODE_FIRE) {
-        return fire_sim_stop(s_cfg.stop_timeout_ms);
-    }
-    return ESP_OK;
 }
 
-esp_err_t sim_manager_init(const sim_runtime_config_t* cfg) {
-    if (cfg) {
-        s_cfg = *cfg;
-    }
-    s_current = SIM_MODE_NONE;
-    s_inited = true;
-    return ESP_OK;
-}
-
-esp_err_t sim_manager_start(sim_mode_t mode) {
-    if (!s_inited) {
-        return ESP_ERR_INVALID_STATE;
-    }
-    if (s_current != SIM_MODE_NONE) {
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    esp_err_t err = start_mode(mode);
-    if (err == ESP_OK) {
-        s_current = mode;
-    } else {
-        ESP_LOGE(TAG, "start mode %d failed: %s", (int)mode, esp_err_to_name(err));
-    }
-    return err;
-}
-
-esp_err_t sim_manager_switch(sim_mode_t mode) {
-    if (!s_inited) {
-        return ESP_ERR_INVALID_STATE;
-    }
-    if (mode == s_current) {
-        return ESP_OK;
-    }
-
-    esp_err_t err = stop_mode(s_current);
-    if (err != ESP_OK && err != ESP_ERR_TIMEOUT) {
-        ESP_LOGE(TAG, "stop mode %d failed: %s", (int)s_current, esp_err_to_name(err));
-        return err;
-    }
-    s_current = SIM_MODE_NONE;
-
-    err = start_mode(mode);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "start mode %d failed: %s", (int)mode, esp_err_to_name(err));
-        return err;
-    }
-
-    s_current = mode;
-    return ESP_OK;
-}
-
-esp_err_t sim_manager_stop(void) {
-    if (!s_inited) {
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    esp_err_t err = stop_mode(s_current);
-    s_current = SIM_MODE_NONE;
-    return err;
-}
-
-sim_mode_t sim_manager_current(void) {
-    return s_current;
+void sim_update(frame_input_t in) {
+    if (inputs) xQueueOverwrite(inputs, &in);
 }

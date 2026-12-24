@@ -11,6 +11,16 @@
 
 static led_strip_handle_t s_strip = NULL;
 
+static uint8_t limit = PANEL_LED_VALUE_MAX;
+
+void rgb_set_limit(uint8_t value) {
+    limit = value > PANEL_LED_VALUE_MAX ? PANEL_LED_VALUE_MAX : value;
+}
+
+static uint8_t scale(uint8_t v) {
+    return (v * limit + PANEL_LED_VALUE_MAX / 2) / PANEL_LED_VALUE_MAX;
+}
+
 void rgb_init(void) {
     if (s_strip) {
         return;
@@ -65,14 +75,11 @@ void rgb_set(uint32_t index, uint8_t r, uint8_t g, uint8_t b) {
         b = (uint16_t)b * PANEL_LED_VALUE_MAX / m;
     }
 
-    led_strip_set_pixel(s_strip, index, r, g, b);
+    led_strip_set_pixel(s_strip, index, scale(r), scale(g), scale(b));
 }
 
 void rgb_set_fast(uint32_t index, uint8_t r, uint8_t g, uint8_t b) {
-    if (!s_strip || index >= RGB_LED_COUNT) {
-        return;
-    }
-    led_strip_set_pixel(s_strip, index, r, g, b);
+    rgb_set(index, r, g, b);
 }
 
 void rgb_clear(void) {
@@ -89,7 +96,7 @@ void rgb_set_hsv(uint32_t index, uint16_t hue, uint16_t light) {
 
     hue %= 360;
     light = (light > PANEL_LED_VALUE_MAX) ? PANEL_LED_VALUE_MAX : light;
-    led_strip_set_pixel_hsv(s_strip, index, hue, 255, light);
+    led_strip_set_pixel_hsv(s_strip, index, hue, 255, scale(light));
 }
 
 void rgb_show(void) {

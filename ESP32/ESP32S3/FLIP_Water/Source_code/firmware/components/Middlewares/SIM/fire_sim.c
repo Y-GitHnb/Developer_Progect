@@ -4,24 +4,15 @@
 #include <stdint.h>
 
 #include "doom.h"
-#include "esp_log.h"
 #include "esp_random.h"
-#include "esp_timer.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "gravity.h"
-#include "key.h"
 #include "panel_config.h"
 #include "rgb.h"
 
 #define W PANEL_WIDTH
 #define H PANEL_HEIGHT
 
-#define SIM_FPS 30
+#include <stdbool.h>
 #define LED_VAL_MAX_I PANEL_LED_VALUE_MAX
-
-#define KEY_GPIO_PIN GPIO_NUM_0
-#define KEY_DEBOUNCE_MS 50
 
 typedef struct {
     uint8_t r;
@@ -29,15 +20,9 @@ typedef struct {
     uint8_t b;
 } rgb8_t;
 
-static const char* TAG = "fire_sim";
-
 #define PAL_SIZE 37
 #define PALETTE_COUNT 3
 
-static TaskHandle_t s_task = NULL;
-static volatile bool s_running = false;
-static key_t s_key;
-static uint8_t s_palette_idx = 0;
 static uint16_t s_fire_led_map[W * H];
 static bool s_fire_led_map_ready = false;
 
@@ -87,7 +72,7 @@ static inline const uint8_t (*get_palette(uint8_t idx))[3] {
     return PAL_CLASSIC;
 }
 
-static inline void scale_rgb_to_ledmax(uint8_t* r, uint8_t* g, uint8_t* b) {
+static inline void scale_rgb_to_ledmax(uint8_t *r, uint8_t *g, uint8_t *b) {
     *r = (uint8_t)(((uint16_t)(*r) * LED_VAL_MAX_I) / 255u);
     *g = (uint8_t)(((uint16_t)(*g) * LED_VAL_MAX_I) / 255u);
     *b = (uint8_t)(((uint16_t)(*b) * LED_VAL_MAX_I) / 255u);
@@ -124,133 +109,22 @@ static void build_fire_led_map_once(void) {
     s_fire_led_map_ready = true;
 }
 
-static void sim_task(void* arg) {
-    (void)arg;
-
-    bool key_inited = false;
-    doom_fire_t fire;
-
-    rgb_init();
-    if (key_init(&s_key, KEY_GPIO_PIN, true, KEY_DEBOUNCE_MS) != ESP_OK) {
-        ESP_LOGE(TAG, "key_init failed");
-        goto exit_task;
+void fire_frame(frame_input_t in, uint32_t ms) {
+    static doom_fire_t fire;
+    static bool ready;
+    if (!ready) {
+        build_fire_led_map_once();
+        doom_fire_init(&fire, esp_random());
+        doom_fire_reset(&fire);
+        ready = true;
     }
-    key_inited = true;
-
-    for (int i = 0; i < PALETTE_COUNT; i++) {
-        build_lut((uint8_t)i);
+    uint8_t pal = in.settings.palette;
+    if (!s_lut_ready[pal]) build_lut(pal);
+    doom_fire_step(&fire, fmaxf(-2.5f, fminf(2.5f, in.gx * 2.5f)), ms);
+    const float *heat = doom_fire_heat(&fire);
+    for (int i = 0; i < W * H; ++i) {
+        int hv = (int)(fmaxf(0, fminf(DOOM_HEAT_MAX, heat[i])) + 0.5f);
+        rgb8_t c = s_lut[pal][hv];
+        rgb_set(s_fire_led_map[i], c.r, c.g, c.b);
     }
-    build_fire_led_map_once();
-
-    doom_fire_init(&fire, esp_random());
-    doom_fire_reset(&fire);
-
-    TickType_t last_wake = xTaskGetTickCount();
-    const TickType_t frame_ticks = pdMS_TO_TICKS(1000 / SIM_FPS);
-
-    while (s_running) {
-        vTaskDelayUntil(&last_wake, frame_ticks);
-
-        gravity_xy_t g = gravity_get();
-        float gx = 0.0f;
-        if (g.valid) {
-            gx = g.gx * 2.5f;
-            if (gx < -2.5f) {
-                gx = -2.5f;
-            }
-            if (gx > 2.5f) {
-                gx = 2.5f;
-            }
-        }
-
-        uint32_t t_ms = (uint32_t)(esp_timer_get_time() / 1000ULL);
-        doom_fire_step(&fire, gx, t_ms);
-
-        if (key_get_press(&s_key)) {
-            s_palette_idx = (uint8_t)((s_palette_idx + 1) % PALETTE_COUNT);
-            if (!s_lut_ready[s_palette_idx]) {
-                build_lut(s_palette_idx);
-            }
-            ESP_LOGD(TAG, "palette -> %u", (unsigned)s_palette_idx);
-        }
-
-        const float* heat = doom_fire_heat(&fire);
-        for (int y = 0; y < H; y++) {
-            for (int x = 0; x < W; x++) {
-                float v = heat[y * W + x];
-                if (v < 0.0f) {
-                    v = 0.0f;
-                }
-                if (v > (float)DOOM_HEAT_MAX) {
-                    v = (float)DOOM_HEAT_MAX;
-                }
-
-                int hv = (int)(v + 0.5f);
-                if (hv < 0) {
-                    hv = 0;
-                }
-                if (hv >= DOOM_HEAT_LEVELS) {
-                    hv = DOOM_HEAT_LEVELS - 1;
-                }
-
-                rgb8_t c = s_lut[s_palette_idx][hv];
-                uint16_t idx = s_fire_led_map[y * W + x];
-                rgb_set_fast((uint32_t)idx, c.r, c.g, c.b);
-            }
-        }
-        rgb_show();
-    }
-
-exit_task:
-    if (key_inited) {
-        key_deinit(&s_key);
-    }
-    rgb_clear();
-    rgb_show();
-
-    s_running = false;
-    s_task = NULL;
-    vTaskDelete(NULL);
-}
-
-esp_err_t fire_sim_start(int core_id, uint32_t stack_size, int priority) {
-    if (s_task) {
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    s_running = true;
-    BaseType_t ok = xTaskCreatePinnedToCore(sim_task, "fire_sim", stack_size, NULL, priority, &s_task, core_id);
-    if (ok != pdPASS) {
-        s_running = false;
-        s_task = NULL;
-        return ESP_FAIL;
-    }
-    return ESP_OK;
-}
-
-esp_err_t fire_sim_stop(uint32_t timeout_ms) {
-    if (!s_task) {
-        return ESP_OK;
-    }
-
-    s_running = false;
-
-    TickType_t start = xTaskGetTickCount();
-    TickType_t timeout_ticks = pdMS_TO_TICKS(timeout_ms);
-    while (s_task) {
-        if ((xTaskGetTickCount() - start) >= timeout_ticks) {
-            TaskHandle_t task = s_task;
-            if (task) {
-                vTaskDelete(task);
-            }
-            s_task = NULL;
-            return ESP_ERR_TIMEOUT;
-        }
-        vTaskDelay(pdMS_TO_TICKS(10));
-    }
-    return ESP_OK;
-}
-
-bool fire_sim_is_running(void) {
-    return s_task != NULL && s_running;
 }

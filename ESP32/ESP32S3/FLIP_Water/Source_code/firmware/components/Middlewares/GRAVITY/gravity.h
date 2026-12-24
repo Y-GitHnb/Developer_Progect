@@ -8,6 +8,8 @@
 typedef struct {
     float gx;
     float gy;
+    float impulse;
+    unsigned sample;
     bool valid;
 } gravity_xy_t;
 
